@@ -1,7 +1,7 @@
-# Bloxd.io 抜刀剣MOD (SlashBlade Addon)
+# Bloxd.io 抜刀剣MOD (SlashBlade Addon)[APD]v1.1
 
-※このアドオンには、すべての武器、アイテム、および説明文が日本語となっております。  
-There is an explanation in English below.
+※このアドオンを入れた後チャットに!languageと打つことで言語を変えられます(日本語、英語のみ) 
+※After installing this add-on, you can change the language by typing "!language" in the chat (Japanese and English only).
 
 Bloxd.io に19種類の抜刀剣・抜刀奥義(SA)・幻影剣・ジャストガード・魂鍛錬システム・専用装備を追加するカスタムワールドコード＆テクスチャパックです。
 
@@ -9,7 +9,6 @@ A custom World Code & Texture Pack addon for Bloxd.io that adds 19 Katanas, Spec
 --------------------------------------------------------------------------------------------------------------------------
 ## 🇯🇵 日本語ガイド (Japanese Guide)
 
-※このアドオンには、すべての武器、アイテム、および説明文が日本語となっております。
 ### 導入方法
 1. **ワールドコードの導入**
    - `slashblade_world_code_v1.txt` を開き、中のコードをすべてコピーします。
@@ -34,7 +33,6 @@ A custom World Code & Texture Pack addon for Bloxd.io that adds 19 Katanas, Spec
 --------------------------------------------------------------------------------------------------------------------------------
 ## 🇺🇸 English Guide
 
-*(Note: All weapons, items, and in-game descriptions in this addon are in Japanese.)*
 ### How to Install
 1. **Install World Code**
    - Open `slashblade_world_code_v1.txt` and copy the entire script.
