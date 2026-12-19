@@ -1,0 +1,1780 @@
+﻿const ADMIN_NAME = "VHX_Izuryi89_jp";
+const BLADES = new Array(
+  { item: "Wood Blade", broken: null, name: "無銘刀「木偶」", nameEn: "Nameless Katana \"Wooden\"", dmg: 6, maxDur: 20, sa: "居合・一閃", saEn: "Iaido: Flash", saDmg: 16, saType: "dash", sealReq: 0, col: new Array(200, 200, 200, 1), effs: new Array(), debuff: null },
+  { item: "Iron Blade", broken: null, name: "無銘「無名」", nameEn: "Nameless \"Mumei\"", dmg: 8, maxDur: 90, sa: "無銘斬", saEn: "Nameless Slash", saDmg: 20, saType: "dash", sealReq: 0, col: new Array(180, 180, 180, 1), effs: new Array(), debuff: null },
+  { item: "Wood Spear", broken: null, name: "無銘刀「竹光」", nameEn: "Nameless \"Bamboo Light\"", dmg: 5, maxDur: 50, sa: "竹割り", saEn: "Bamboo Splitter", saDmg: 14, saType: "circle", sealReq: 0, col: new Array(120, 220, 100, 1), effs: new Array(new Array("Speed", 1)), debuff: null },
+  { item: "Iron Spear", broken: "Wood Handle", name: "名刀「銀紙竹光」", nameEn: "Silver Paper Bamboo", dmg: 9, maxDur: 80, sa: "銀閃", saEn: "Silver Flash", saDmg: 22, saType: "circle", sealReq: 0, col: new Array(220, 230, 255, 1), effs: new Array(new Array("Speed", 1)), debuff: "Slowness" },
+  { item: "Wood Dagger", broken: null, name: "木刀「鉄刀木」", nameEn: "Wooden Sword \"Tagayasan\"", dmg: 13, maxDur: 999, sa: "鉄刀木・砕き", saEn: "Tagayasan Crush", saDmg: 30, saType: "launch", sealReq: 10, col: new Array(140, 90, 50, 1), effs: new Array(new Array("Speed", 1), new Array("Damage", 1)), debuff: "Slowness" },
+  { item: "Artisan Axe", broken: "Stone Handle", name: "利刀「白鞘」", nameEn: "Sharp Katana \"White Sheath\"", dmg: 12, maxDur: 140, sa: "烈風・真空波", saEn: "Gale Vacuum Wave", saDmg: 28, saType: "wave", sealReq: 10, col: new Array(255, 255, 255, 1), effs: new Array(new Array("Speed", 1)), debuff: "Slowness" },
+  { item: "Stone Blade", broken: "Stone Handle", name: "大太刀「」", nameEn: "Great Sword \"\"", dmg: 14, maxDur: 160, sa: "大太刀・一閃", saEn: "Great Sword Flash", saDmg: 32, saType: "dash", sealReq: 15, col: new Array(190, 190, 210, 1), effs: new Array(new Array("Speed", 1)), debuff: null },
+  { item: "Moonstone Blade", broken: "Sanguine Handle", name: "利刀「無名」紅玉", nameEn: "Crimson \"Mumei\"", dmg: 15, maxDur: 180, sa: "紅玉閃", saEn: "Crimson Flash", saDmg: 35, saType: "crimson", sealReq: 20, col: new Array(255, 50, 80, 1), effs: new Array(new Array("Speed", 1), new Array("Lifesteal", 1)), debuff: "Burn" },
+  { item: "Diamond Blade", broken: "Stone Handle", name: "蛍光刀「螢」", nameEn: "Fluorescent \"Hotaru\"", dmg: 16, maxDur: 200, sa: "螢火・流閃", saEn: "Firefly Flash", saDmg: 38, saType: "warp", sealReq: 20, col: new Array(100, 255, 180, 1), effs: new Array(new Array("Speed", 2), new Array("Jump Boost", 1)), debuff: "Slowness" },
+  { item: "Sanguine Blade", broken: "Sanguine Handle", name: "抜刀剣「」", nameEn: "SlashBlade \"\"", dmg: 18, maxDur: 240, sa: "衝撃波", saEn: "Wave Edge", saDmg: 42, saType: "wave", sealReq: 25, col: new Array(180, 40, 255, 1), effs: new Array(new Array("Speed", 2)), debuff: "Weakness" },
+  { item: "Stone Spear", broken: "Stone Handle", name: "枯れの太刀", nameEn: "Withered Katana \"Kare\"", dmg: 19, maxDur: 240, sa: "枯れの呪詛", saEn: "Curse of Withering", saDmg: 44, saType: "curse", sealReq: 30, col: new Array(90, 70, 90, 1), effs: new Array(new Array("Speed", 1)), debuff: "Wither" },
+  { item: "Iron Handle", broken: "Sanguine Handle", name: "ヤシャ・真作", nameEn: "Yasha", dmg: 22, maxDur: 300, sa: "夜叉・円舞", saEn: "Yasha Waltz", saDmg: 52, saType: "launch", sealReq: 35, col: new Array(255, 60, 100, 1), effs: new Array(new Array("Damage", 1), new Array("Speed", 2)), debuff: "Weakness" },
+  { item: "Magmasteel Blade", broken: "Sanguine Handle", name: "宝刀「付喪」結月", nameEn: "Sabre \"Tukumo\" Yuzuki", dmg: 21, maxDur: 320, sa: "桜花・紅蓮乱舞", saEn: "Sakura End", saDmg: 50, saType: "crimson", sealReq: 40, col: new Array(255, 120, 180, 1), effs: new Array(new Array("Speed", 2), new Array("Lifesteal", 1)), debuff: "Burn" },
+  { item: "Gold Handle", broken: "Astral Handle", name: "狐月刀「白狐」", nameEn: "Fox Blade \"White Fox\"", dmg: 23, maxDur: 340, sa: "白狐・氷華閃", saEn: "White Fox Ice Flash", saDmg: 54, saType: "warp", sealReq: 40, col: new Array(180, 240, 255, 1), effs: new Array(new Array("Speed", 2), new Array("Double Jump", 1)), debuff: "Frozen" },
+  { item: "Gold Blade", broken: "Astral Handle", name: "狐月刀「黒狐」", nameEn: "Fox Blade \"Black Fox\"", dmg: 24, maxDur: 340, sa: "黒狐・闇月斬", saEn: "Black Fox Dark Slash", saDmg: 56, saType: "wave", sealReq: 40, col: new Array(90, 40, 130, 1), effs: new Array(new Array("Damage", 1), new Array("Speed", 2)), debuff: "Weakness" },
+  { item: "Astral Blade", broken: "Astral Handle", name: "「千鶴」村正", nameEn: "Muramasa \"Chizuru\"", dmg: 27, maxDur: 420, sa: "次元斬・修羅", saEn: "Dimension Slash: Asura", saDmg: 66, saType: "dimension", sealReq: 50, col: new Array(200, 30, 60, 1), effs: new Array(new Array("Damage", 1), new Array("Lifesteal", 2)), debuff: "Weakness" },
+  { item: "Diamond Handle", broken: "Astral Handle", name: "オロチアギト", nameEn: "Orochiagito", dmg: 30, maxDur: 480, sa: "大蛇顎門・竜巻", saEn: "Orochi Tornado", saDmg: 74, saType: "launch", sealReq: 60, col: new Array(120, 220, 160, 1), effs: new Array(new Array("Damage", 2), new Array("Speed", 1)), debuff: "Weakness" },
+  { item: "Magmasteel Handle", broken: "Moonstone Handle", name: "刀「散華」", nameEn: "Katana \"Sange\"", dmg: 32, maxDur: 550, sa: "散華・桜花乱舞", saEn: "Sange: Sakura Dance", saDmg: 78, saType: "dimension", sealReq: 70, col: new Array(255, 100, 220, 1), effs: new Array(new Array("Damage", 2), new Array("Speed", 2), new Array("Lifesteal", 1)), debuff: "Burn" },
+  { item: "Nova Blade", broken: "Moonstone Handle", name: "魔剣「閻魔刀」", nameEn: "Dark Katana \"Yamato\"", dmg: 36, maxDur: 700, sa: "次元斬・絶", saEn: "Dimension Slash: End", saDmg: 88, saType: "dimension", sealReq: 80, col: new Array(80, 200, 255, 1), effs: new Array(new Array("Damage", 2), new Array("Lifesteal", 2), new Array("Double Jump", 2)), debuff: "Frozen" }
+);
+const ALL_BLADE_ITEMS = BLADES.map(b => b.item);
+const ALL_LOG_ITEMS = new Array("Maple Log", "Pine Log", "Plum Log", "Cedar Log", "Aspen Log", "Jungle Log", "Palm Log", "Pear Log", "Cherry Log", "Spectral Log", "Mango Log");
+const ALL_LEAVES_ITEMS = new Array("Pine Leaves", "Aspen Leaves", "Maple Leaves", "Jungle Leaves", "Plum Leaves", "Cedar Leaves", "Palm Leaves", "Autumn Maple Leaves", "Pear Leaves", "Cherry Leaves", "Spectral Leaves", "Mango Leaves");
+const SOULS = {
+  "Moonstone Dust": { name: "刀の薄魂片", nameEn: "Tiny Proud Soul", ref: 0, dur: 25, soul: 2 },
+  "Comet Shard": { name: "刀の魂片", nameEn: "Proud Soul", ref: 1, dur: 60, soul: 8 },
+  "Comet Core": { name: "刀の魂塊", nameEn: "Soul Ingot", ref: 2, dur: 120, soul: 18 },
+  "Voltite Dust": { name: "揺蕩う刀の魂結晶", nameEn: "Soul Trapezohedron", ref: 4, dur: 200, soul: 35 },
+  "Voltite Cell": { name: "刀の魂珠", nameEn: "Soul Sphere", ref: 6, dur: 300, soul: 60 },
+  "Nova Matter": { name: "刀の魂晶", nameEn: "Soul Crystal", ref: 10, dur: 500, soul: 100 },
+  "Dusk Moss": { name: "飢渇く刀の魂結晶", nameEn: "Hungry Soul Crystal", ref: 0, dur: 50, soul: 10 },
+  "Radiant Spark": { name: "幽玄な刀の魂結晶", nameEn: "Ethereal Soul Crystal", ref: 5, dur: 250, soul: 50 }
+};
+const BOX_NAMES = {
+  "Wood Guard": { ja: "刀剣の材料箱「竹」", en: "Material Box \"Bamboo\"" },
+  "Stone Guard": { ja: "刀剣の材料箱「白」", en: "Material Box \"White\"" },
+  "Iron Guard": { ja: "刀剣の材料箱「鉄」", en: "Material Box \"Iron\"" },
+  "Gold Guard": { ja: "刀剣の材料箱「見栄」", en: "Material Box \"Vanity\"" },
+  "Diamond Guard": { ja: "刀剣の材料箱「無名」", en: "Material Box \"Nameless\"" },
+  "Sanguine Guard": { ja: "刀剣の材料箱「紅玉」", en: "Material Box \"Crimson\"" },
+  "Magmasteel Guard": { ja: "刀剣の材料箱「付喪」", en: "Material Box \"Tukumo\"" },
+  "Moonstone Guard": { ja: "刀剣の材料箱「白狐」", en: "Material Box \"White Fox\"" },
+  "Astral Guard": { ja: "刀剣の材料箱「黒狐」", en: "Material Box \"Black Fox\"" },
+  "Doom Crest": { ja: "刀剣の材料箱「村正」", en: "Material Box \"Muramasa\"" }
+};
+const GEAR_NAMES = {
+  "Voltplate Helmet": { ja: "白狐の面", en: "White Fox Mask" },
+  "Voltplate Chestplate": { ja: "修羅の羽織", en: "Asura Haori" },
+  "Voltplate Boots": { ja: "天狗の足袋", en: "Tengu Tabi" },
+  "Green Paintball": { ja: "飽食の勾玉", en: "Magatama of Gluttony" },
+  "Purple Paintball": { ja: "招魂の数珠", en: "Soul Rosary" }
+};
+const MAT_NAMES = {
+  "Knight Heart": { ja: "ナイトの心臓", en: "Knight Heart" }
+};
+const HANDLE_NAMES = {
+  "Wood Handle": { ja: "折れた銀紙の柄", en: "Broken Silver Paper Hilt" },
+  "Stone Handle": { ja: "折れた白鞘の柄", en: "Broken White Hilt" },
+  "Sanguine Handle": { ja: "折れた紅玉の柄", en: "Broken Crimson Hilt" },
+  "Astral Handle": { ja: "折れた星辰の柄", en: "Broken Astral Hilt" },
+  "Moonstone Handle": { ja: "折れた月光の柄", en: "Broken Moonstone Hilt" }
+};
+const MAT_KEYS = new Array("Knight Heart");
+const FOODS = {
+  "Carrot": 3, "Potato": 2, "Corn": 4, "Baked Potato": 5, "Beetroot": 2, "Chili Pepper": 2,
+  "Steak": 8, "Raw Beef": 3, "Rotten Flesh": 2, "Pizza Slice": 7, "Cheese": 3, "Lemon Slice": 3,
+  "Bread": 5, "Watermelon Slice": 2, "Melon Slice": 2, "Banana": 4, "Raw Mutton": 2,
+  "Cooked Mutton": 6, "Raw Porkchop": 3, "Cooked Porkchop": 8, "Raw Chicken": 2, "Cooked Chicken": 6,
+  "Blueberry Pie": 6, "Mushroom Soup": 6, "Water Bowl": 3, "Milk Bowl": 3, "Pumpkin Soup": 6,
+  "Beetroot Soup": 6, "Rice Bowl": 5, "Radish": 2, "Cherry": 2, "Cornbread": 6, "Parsnip": 3,
+  "Apple": 4, "Kiwi": 3, "Plum": 3, "Pear": 4
+};
+const RANKS = new Array("D", "C", "B", "A", "S", "SS", "SSS");
+const RANK_MUL = new Array(1.0, 1.0, 1.0, 1.05, 1.15, 1.25, 1.35);
+const R_COLS = new Array("#AAAAAA", "#55FF55", "#55FFFF", "#FFFF55", "#FFAA00", "#FF5555", "#FF55FF");
+const stylish = {}, combo = {}, saCd = {}, sumCd = {}, iaiCharge = {}, projectiles = new Array(), orbitSwords = {}, burns = {}, activeBuffs = {}, hunger = {}, hungerTicks = {}, sheathedItem = {}, achievements = {}, bookPage = {}, wallJumpUsed = new Set(), markedTarget = {}, prevSneak = {}, dodgeState = {};
+const lastHitAt = {}, swingPending = {}, lastWhiffAt = {}, wallJumpCount = {}, wallJumpCd = {};
+const guardWindowEnd = {}, guardCd = {};
+const playerLang = {};
+let isSkillDmg = false;
+function isEn(pid) { return (playerLang[pid] || "ja") === "en"; }
+function bName(b, pid) { return isEn(pid) ? b.nameEn : b.name; }
+function bSa(b, pid) { return isEn(pid) ? b.saEn : b.sa; }
+function sName(itemName, pid) { const s = SOULS[itemName]; return s ? (isEn(pid) ? s.nameEn : s.name) : itemName; }
+function getBoxName(key, pid) { const b = BOX_NAMES[key]; return b ? (isEn(pid) ? b.en : b.ja) : null; }
+function getGearName(key, pid) { const g = GEAR_NAMES[key]; return g ? (isEn(pid) ? g.en : g.ja) : null; }
+function getMatName(key, pid) { const m = MAT_NAMES[key]; return m ? (isEn(pid) ? m.en : m.ja) : null; }
+function getHandleName(key, pid) { const h = HANDLE_NAMES[key]; return h ? (isEn(pid) ? h.en : h.ja) : null; }
+function isAdmin(pid) {
+  try { return api.getEntityName(pid) === ADMIN_NAME; } catch (e) { return false; }
+}
+function safePos(id, validSet) {
+  if (!id || (validSet && !validSet.has(id))) return null;
+  try { return api.getPosition(id); } catch (e) { return null; }
+}
+function getSoulGear(pid) {
+  let foxMask = false, shuraHaori = false, tenguTabi = false;
+  for (let s = 46; s <= 51; s++) {
+    const it = api.getItemSlot(pid, s);
+    if (!it) continue;
+    if (it.name === "Voltplate Helmet") foxMask = true;
+    if (it.name === "Voltplate Chestplate") shuraHaori = true;
+    if (it.name === "Voltplate Boots") tenguTabi = true;
+  }
+  const gluttony = api.hasItem(pid, "Green Paintball");
+  const rosary = api.hasItem(pid, "Purple Paintball");
+  return { foxMask: foxMask, shuraHaori: shuraHaori, tenguTabi: tenguTabi, gluttony: gluttony, rosary: rosary };
+}
+function isEXState(pid) {
+  const hng = hunger[pid] !== undefined ? hunger[pid] : 20;
+  return hng <= 6;
+}
+function getGuideBookAttrs(pid) {
+  return isEn(pid) ? {
+    customDisplayName: "SlashBlade Mod: Forging & Arts Guide",
+    customDescription: "Hold and press E (Right-Click) to flip pages and read the manual",
+    customAttributes: { isSBGuide: true }
+  } : {
+    customDisplayName: "抜刀剣MOD 鍛造・奥義指南書",
+    customDescription: "手に持ってEキー（右クリック）でページをめくって解説を読めます",
+    customAttributes: { isSBGuide: true }
+  };
+}
+function giveGuideBook(pid) {
+  for (let s = 0; s <= 35; s++) {
+    const it = api.getItemSlot(pid, s);
+    if (it && it.name === "Reactor Blueprint" && it.attributes && it.attributes.customAttributes && it.attributes.customAttributes.isSBGuide) return;
+  }
+  api.giveItem(pid, "Reactor Blueprint", 1, getGuideBookAttrs(pid));
+}
+function unlockAch(pid, key, title, desc, titleEn, descEn) {
+  if (!achievements[pid]) achievements[pid] = new Set();
+  if (achievements[pid].has(key)) return;
+  achievements[pid].add(key);
+  snd(pid, "level_up", 1.3);
+  const t = isEn(pid) ? (titleEn || title) : title;
+  const d = isEn(pid) ? (descEn || desc) : desc;
+  api.sendMessage(pid, (isEn(pid) ? "[Advancement] " : "【進捗達成】") + t + " - " + d, { color: "gold", fontWeight: "bold" });
+}
+function fx(pos, col, sz, cnt, tex) {
+  if (!pos) return;
+  try {
+    const px = pos.at(0), py = pos.at(1), pz = pos.at(2);
+    api.playParticleEffect({
+      texture: tex || "bubble", minLifeTime: 0.18, maxLifeTime: 0.35, minEmitPower: 0.2, maxEmitPower: 0.8,
+      minSize: sz, maxSize: sz + 0.15, gravity: new Array(0, 0, 0),
+      velocityGradients: new Array({ timeFraction: 0, factor: 1, factor2: 1 }, { timeFraction: 1, factor: 0.05, factor2: 0.05 }),
+      colorGradients: new Array({ timeFraction: 0, minColor: col, maxColor: col }, { timeFraction: 1, minColor: col, maxColor: col }),
+      blendMode: 1, dir1: new Array(-0.2, -0.2, -0.2), dir2: new Array(0.2, 0.2, 0.2),
+      pos1: new Array(px - 0.05, py - 0.05, pz - 0.05), pos2: new Array(px + 0.05, py + 0.05, pz + 0.05),
+      manualEmitCount: cnt, hideDist: 100
+    });
+  } catch (e) {}
+}
+function slashArc(pid, col, scale, mode) {
+  const p = safePos(pid, null);
+  const f = api.getPlayerFacingInfo(pid);
+  if (!p || !f) return;
+  const px = p.at(0), py = p.at(1) + 1.1, pz = p.at(2);
+  const dx = f.dir.at(0), dy = f.dir.at(1), dz = f.dir.at(2);
+  const hLen = Math.hypot(dx, dz) || 1;
+  const rx = -dz / hLen, rz = dx / hLen;
+  const sc = scale || 1.0;
+  for (let i = -4; i <= 4; i++) {
+    const t = i / 4;
+    const fwd = (1.6 - Math.abs(t) * 0.45) * sc;
+    let ox, oy, oz;
+    if (mode === 1) { ox = dx * fwd; oy = dy * fwd - t * 1.4 * sc; oz = dz * fwd; }
+    else if (mode === 2) { ox = dx * fwd - rx * t * 1.5 * sc; oy = dy * fwd + t * 0.65 * sc; oz = dz * fwd - rz * t * 1.5 * sc; }
+    else if (mode === 3) { ox = dx * fwd + rx * t * 1.8 * sc; oy = dy * fwd; oz = dz * fwd + rz * t * 1.8 * sc; }
+    else { ox = dx * fwd + rx * t * 1.5 * sc; oy = dy * fwd - t * 0.65 * sc; oz = dz * fwd + rz * t * 1.5 * sc; }
+    fx(new Array(px + ox, py + oy, pz + oz), col, 0.55 * sc, 2, "glint");
+  }
+}
+function playSlashAnim(pid, mode) {
+  try {
+    if (mode === "sa") {
+      api.animateEntity(pid, {
+        animationDurationMs: 900, loop: false,
+        nodeAnimations: {
+          HeadMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.25, 0.4, 0.0) } }, { timeFraction: 0.25, rotation: { point: new Array(-0.1, -0.5, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          TorsoNode: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.25, 0.65, 0.0) } }, { timeFraction: 0.25, rotation: { point: new Array(0.15, -0.75, 0.0) } }, { timeFraction: 0.65, rotation: { point: new Array(0.1, 0.3, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(1.2, 0.8, 0.4) } }, { timeFraction: 0.25, rotation: { point: new Array(-0.8, -0.4, -0.6) } }, { timeFraction: 0.65, rotation: { point: new Array(1.2, 0.8, 0.4) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(1.5, -2.8, -0.6) } }, { timeFraction: 0.25, rotation: { point: new Array(0.4, 1.9, 1.0) } }, { timeFraction: 0.65, rotation: { point: new Array(1.3, -2.4, -0.4) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.5, 0.0, 0.0) } }, { timeFraction: 0.25, rotation: { point: new Array(0.85, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.55, 0.0, 0.0) } }, { timeFraction: 0.25, rotation: { point: new Array(-0.75, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) }
+        }
+      });
+    } else if (mode === "helm") {
+      api.animateEntity(pid, {
+        animationDurationMs: 480, loop: false,
+        nodeAnimations: {
+          HeadMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.35, 0.0, 0.0) } }, { timeFraction: 0.5, rotation: { point: new Array(0.45, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          TorsoNode: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.3, 0.0, 0.0) } }, { timeFraction: 0.5, rotation: { point: new Array(0.55, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(3.1, 0.0, 0.0) } }, { timeFraction: 0.5, rotation: { point: new Array(-0.4, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(3.1, 0.0, 0.0) } }, { timeFraction: 0.5, rotation: { point: new Array(-0.4, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.6, 0.0, 0.0) } }, { timeFraction: 0.5, rotation: { point: new Array(0.2, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.6, 0.0, 0.0) } }, { timeFraction: 0.5, rotation: { point: new Array(0.2, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) }
+        }
+      });
+    } else if (mode === "guard") {
+      api.animateEntity(pid, {
+        animationDurationMs: 420, loop: false,
+        nodeAnimations: {
+          HeadMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.2, -0.25, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          TorsoNode: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.15, 0.45, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(1.6, -1.2, 0.8) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(1.2, 0.6, -0.4) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.55, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.55, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) }
+        }
+      });
+    } else if (mode === 2) {
+      api.animateEntity(pid, {
+        animationDurationMs: 320, loop: false,
+        nodeAnimations: {
+          HeadMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.0, -0.35, 0.0) } }, { timeFraction: 0.6, rotation: { point: new Array(-0.15, 0.35, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          TorsoNode: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.1, -0.45, 0.0) } }, { timeFraction: 0.6, rotation: { point: new Array(-0.15, 0.5, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.3, 1.4, 0.6) } }, { timeFraction: 0.6, rotation: { point: new Array(2.2, -1.6, -0.6) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.5, 0.0, -0.3) } }, { timeFraction: 0.6, rotation: { point: new Array(-0.6, 0.0, 0.4) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegLeftMesh: { timeline: new Array({ timeFraction: 0.6, rotation: { point: new Array(0.65, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegRightMesh: { timeline: new Array({ timeFraction: 0.6, rotation: { point: new Array(-0.5, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) }
+        }
+      });
+    } else if (mode === 3) {
+      api.animateEntity(pid, {
+        animationDurationMs: 380, loop: false,
+        nodeAnimations: {
+          HeadMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.0, 0.5, 0.0) } }, { timeFraction: 0.6, rotation: { point: new Array(0.0, -0.6, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          TorsoNode: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.0, 0.6, 0.0) } }, { timeFraction: 0.6, rotation: { point: new Array(0.0, -0.7, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(1.2, -2.2, -1.4) } }, { timeFraction: 0.6, rotation: { point: new Array(1.2, 1.8, 1.4) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.5, 0.0, -0.5) } }, { timeFraction: 0.6, rotation: { point: new Array(0.6, 0.0, 0.5) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(0.4, 0.0, 0.2) } }, { timeFraction: 0.6, rotation: { point: new Array(-0.4, 0.0, -0.2) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.4, 0.0, -0.2) } }, { timeFraction: 0.6, rotation: { point: new Array(0.4, 0.0, 0.2) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) }
+        }
+      });
+    } else {
+      api.animateEntity(pid, {
+        animationDurationMs: 300, loop: false,
+        nodeAnimations: {
+          HeadMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.15, 0.3, 0.0) } }, { timeFraction: 0.6, rotation: { point: new Array(0.2, -0.35, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          TorsoNode: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.15, 0.4, 0.0) } }, { timeFraction: 0.6, rotation: { point: new Array(0.25, -0.45, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmRightMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(2.5, -1.2, 0.5) } }, { timeFraction: 0.6, rotation: { point: new Array(0.1, 1.2, -0.6) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          ArmLeftMesh: { timeline: new Array({ timeFraction: 0.0, rotation: { point: new Array(-0.4, 0.0, -0.3) } }, { timeFraction: 0.6, rotation: { point: new Array(0.5, 0.0, 0.4) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegRightMesh: { timeline: new Array({ timeFraction: 0.6, rotation: { point: new Array(0.65, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) },
+          LegLeftMesh: { timeline: new Array({ timeFraction: 0.6, rotation: { point: new Array(-0.5, 0.0, 0.0) } }, { timeFraction: 1.0, rotation: { point: new Array(0.0, 0.0, 0.0) } }) }
+        }
+      });
+    }
+  } catch (e) {}
+}
+function snd(pid, name, pitch) {
+  try { api.playSound(pid, name, 1, pitch || 1.2, { playerIdOrPos: pid, maxHearDist: 15, refDistance: 2 }); } catch (e) {}
+}
+function dealSkillDmg(aid, tid, dmg, wItem, validSet) {
+  if (!aid || !tid || aid === tid) return;
+  if (validSet && !validSet.has(tid)) return;
+  isSkillDmg = true;
+  try {
+    api.attemptApplyDamage({ eId: aid, hitEId: tid, attemptedDmgAmt: dmg, withItem: wItem || "Astral Blade", showCritParticles: true });
+  } catch (e) {}
+  isSkillDmg = false;
+}
+function findSafeDropPos(pid) {
+  const p = safePos(pid, null);
+  if (!p) return null;
+  const px = p.at(0), py = p.at(1), pz = p.at(2);
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 0.5 + Math.random() * 1.5;
+    const tx = px + Math.cos(ang) * dist;
+    const tz = pz + Math.sin(ang) * dist;
+    const bx = Math.floor(tx), by = Math.floor(py + 0.5), bz = Math.floor(tz);
+    try {
+      if (api.getBlock(bx, by, bz) === "Air" && api.getBlock(bx, by + 1, bz) === "Air") {
+        return new Array(tx, py + 0.8, tz);
+      }
+    } catch (e) {}
+  }
+  return new Array(px, py + 0.8, pz);
+}
+function breakDrop(pid, bladeItem, itemName, amt, dispName) {
+  if (bladeItem === "Wood Blade") {
+    const pos = findSafeDropPos(pid);
+    const sDisp = sName("Comet Shard", pid);
+    if (pos) {
+      try {
+        api.createItemDrop(pos.at(0), pos.at(1), pos.at(2), "Comet Shard", 1, false, { customDisplayName: sDisp });
+        return true;
+      } catch (e) {}
+    }
+    try { api.giveItem(pid, "Comet Shard", 1, { customDisplayName: sDisp }); } catch (e) {}
+    return true;
+  }
+  try { api.giveItem(pid, itemName, amt, { customDisplayName: dispName }); } catch (e) {}
+  return false;
+}
+function dropAtEntity(eid, fallbackPid, itemName, amt, customName) {
+  const p = safePos(eid, null) || safePos(fallbackPid, null);
+  if (!p) return;
+  const s = SOULS[itemName];
+  const mName = getMatName(itemName, fallbackPid);
+  const attrs = customName ? { customDisplayName: customName } : (s ? { customDisplayName: sName(itemName, fallbackPid) } : (mName ? { customDisplayName: mName } : {}));
+  try {
+    api.createItemDrop(p.at(0), p.at(1) + 0.5, p.at(2), itemName, amt || 1, false, attrs);
+  } catch (e) {
+    try { api.giveItem(fallbackPid, itemName, amt || 1, attrs); } catch (e2) {}
+  }
+}
+function getSoulDesc(itemName, pid, gauge) {
+  if (isEn(pid)) {
+    if (itemName === "Dusk Moss") return "Soul Gauge: " + (gauge || 0) + "/100 (Auto-repairs damaged blades & charges in hotbar 0-8)";
+    if (itemName === "Moonstone Dust") return "Tiny Proud Soul (Place right next to a blade & Sneak+E: 25% refine chance)";
+    if (itemName === "Comet Shard") return "Proud Soul (Place right next to a blade & Sneak+E: 50% refine / 100% repair broken)";
+    if (itemName === "Comet Core") return "Soul Ingot (Place right next to a blade & Sneak+E: 75% refine chance)";
+    if (itemName === "Voltite Cell") return "Soul Sphere (Place right next to a blade & Sneak+E: 100% refine chance)";
+    return "Soul Material (Used for forging/smelting at Workbench or Furnace)";
+  } else {
+    if (itemName === "Dusk Moss") return "魂ゲージ: " + (gauge || 0) + "/100（ホットバー0〜8に入れている間、損傷刀を自動回復＆ゲージ蓄積）";
+    if (itemName === "Moonstone Dust") return "刀の薄魂片（刀の右隣に置いてしゃがみ+Eで強化：成功率25%）";
+    if (itemName === "Comet Shard") return "刀の魂片（刀の右隣に置いてしゃがみ+Eで強化50% / 折れた刀の修復は100%）";
+    if (itemName === "Comet Core") return "刀の魂塊（刀の右隣に置いてしゃがみ+Eで強化：成功率75%）";
+    if (itemName === "Voltite Cell") return "刀の魂珠（刀の右隣に置いてしゃがみ+Eで強化：成功率100%）";
+    return "魂素材（作業台・かまどでの鍛造・精錬に使用）";
+  }
+}
+function giveSoul(pid, itemName, amt, customName) {
+  const s = SOULS[itemName];
+  if (!s) return;
+  const attrs = {
+    customDisplayName: customName || sName(itemName, pid),
+    customDescription: getSoulDesc(itemName, pid, 0)
+  };
+  if (itemName === "Dusk Moss") attrs.customAttributes = { isHungerCrystal: true, gauge: 0 };
+  api.giveItem(pid, itemName, amt || 1, attrs);
+}
+function regRecipes(pid) {
+  const wbRecs = new Array(
+    new Array("Comet Shard", new Array({ items: new Array("Moonstone Dust"), amt: 4 }), 1),
+    new Array("Moonstone Dust", new Array({ items: new Array("Comet Shard"), amt: 1 }), 4),
+    new Array("Comet Core", new Array({ items: new Array("Comet Shard"), amt: 2 }, { items: new Array("Iron Bar"), amt: 1 }), 1),
+    new Array("Wood Guard", new Array({ items: new Array("Stick"), amt: 2 }, { items: new Array("Chest"), amt: 1 }, { items: new Array("Moonstone Dust"), amt: 1 }), 1),
+    new Array("Gold Guard", new Array({ items: new Array("Raw Mutton"), amt: 1 }, { items: new Array("Iron Fragment"), amt: 1 }, { items: new Array("Cotton"), amt: 1 }, { items: new Array("Chest"), amt: 1 }, { items: new Array("Black Wool"), amt: 1 }, { items: ALL_LEAVES_ITEMS, amt: 3 }, { items: new Array("Comet Shard"), amt: 1 }), 1),
+    new Array("Stone Guard", new Array({ items: new Array("Gold Bar"), amt: 1 }, { items: new Array("Voltite Dust"), amt: 2 }, { items: new Array("Chest"), amt: 1 }), 1),
+    new Array("Sanguine Guard", new Array({ items: new Array("Comet Core"), amt: 2 }, { items: new Array("Nova Matter"), amt: 1 }, { items: new Array("Chest"), amt: 1 }), 1),
+    new Array("Iron Guard", new Array({ items: new Array("Fireball"), amt: 4 }, { items: new Array("Voltite Cell"), amt: 1 }, { items: new Array("Block of Iron"), amt: 1 }, { items: new Array("Chest"), amt: 1 }, { items: new Array("Block of Coal"), amt: 1 }, { items: new Array("Cotton"), amt: 1 }, { items: new Array("Gold Bar"), amt: 1 }), 1),
+    new Array("Magmasteel Guard", new Array({ items: new Array("Green Concrete"), amt: 1 }, { items: new Array("Voltite Cell"), amt: 2 }, { items: new Array("Block of Diamond"), amt: 1 }, { items: new Array("Block of Coal"), amt: 1 }, { items: new Array("Block of Moonstone"), amt: 1 }, { items: new Array("Block of Iron"), amt: 1 }, { items: new Array("Block of Gold"), amt: 1 }, { items: new Array("Chest"), amt: 1 }), 1),
+    new Array("Moonstone Guard", new Array({ items: new Array("Obsidian"), amt: 1 }, { items: new Array("White Wool"), amt: 1 }, { items: new Array("Fireball"), amt: 4 }, { items: new Array("Chest"), amt: 1 }, { items: new Array("Nova Matter"), amt: 1 }, { items: new Array("Wheat"), amt: 1 }, { items: new Array("White Concrete"), amt: 1 }), 1),
+    new Array("Astral Guard", new Array({ items: new Array("Black Concrete"), amt: 1 }, { items: new Array("White Wool"), amt: 1 }, { items: new Array("Fireball"), amt: 4 }, { items: new Array("Chest"), amt: 1 }, { items: new Array("Nova Matter"), amt: 1 }, { items: new Array("Wheat"), amt: 1 }, { items: new Array("Obsidian"), amt: 1 }), 1),
+    new Array("Doom Crest", new Array({ items: new Array("Rocky Dirt"), amt: 4 }, { items: new Array("Voltite Dust"), amt: 1 }, { items: new Array("Chest"), amt: 1 }), 1),
+    new Array("Wood Blade", new Array({ items: new Array("Wood Sword"), amt: 1 }, { items: ALL_LOG_ITEMS, amt: 2 }, { items: new Array("Moonstone Dust"), amt: 1 }), 1),
+    new Array("Wood Spear", new Array({ items: new Array("Wood Blade"), amt: 1 }, { items: new Array("Wood Guard"), amt: 1 }), 1),
+    new Array("Iron Spear", new Array({ items: new Array("Wood Spear"), amt: 1 }, { items: new Array("Gold Guard"), amt: 1 }), 1),
+    new Array("Wood Dagger", new Array({ items: new Array("Iron Spear"), amt: 1 }, { items: new Array("Golem Eye"), amt: 6 }, { items: new Array("Comet Core"), amt: 1 }), 1),
+    new Array("Artisan Axe", new Array({ items: new Array("Wood Blade"), amt: 1 }, { items: new Array("Stone Guard"), amt: 1 }), 1),
+    new Array("Stone Blade", new Array({ items: new Array("Artisan Axe"), amt: 1 }, { items: new Array("Fireball"), amt: 4 }, { items: new Array("Comet Core"), amt: 1 }), 1),
+    new Array("Moonstone Blade", new Array({ items: new Array("Wood Handle"), amt: 1 }, { items: new Array("Sanguine Guard"), amt: 1 }), 1),
+    new Array("Diamond Blade", new Array({ items: new Array("Artisan Axe"), amt: 1 }, { items: new Array("Torch"), amt: 4 }, { items: new Array("Gold Spikes"), amt: 1 }, { items: new Array("Comet Core"), amt: 2 }), 1),
+    new Array("Sanguine Blade", new Array({ items: new Array("Stone Handle"), amt: 1 }, { items: new Array("Iron Guard"), amt: 1 }), 1),
+    new Array("Stone Spear", new Array({ items: new Array("Sanguine Blade"), amt: 1 }, { items: new Array("Voltite Cell"), amt: 1 }), 1),
+    new Array("Iron Handle", new Array({ items: new Array("Sanguine Blade"), amt: 1 }, { items: new Array("Chili Pepper Block"), amt: 2 }, { items: new Array("Magma"), amt: 8 }, { items: new Array("Voltite Dust"), amt: 2 }), 1),
+    new Array("Diamond Handle", new Array({ items: new Array("Iron Handle"), amt: 1 }, { items: new Array("Voltite Dust"), amt: 4 }, { items: new Array("Diamond"), amt: 2 }), 1),
+    new Array("Magmasteel Blade", new Array({ items: new Array("Sanguine Blade"), amt: 1 }, { items: new Array("Magmasteel Guard"), amt: 1 }), 1),
+    new Array("Gold Handle", new Array({ items: new Array("Moonstone Blade"), amt: 1 }, { items: new Array("Moonstone Guard"), amt: 1 }), 1),
+    new Array("Gold Blade", new Array({ items: new Array("Moonstone Blade"), amt: 1 }, { items: new Array("Astral Guard"), amt: 1 }), 1),
+    new Array("Astral Blade", new Array({ items: new Array("Sanguine Blade"), amt: 1 }, { items: new Array("Doom Crest"), amt: 1 }), 1),
+    new Array("Magmasteel Handle", new Array({ items: new Array("Astral Handle"), amt: 1 }, { items: new Array("Chili Pepper Block"), amt: 2 }, { items: new Array("Magma"), amt: 8 }, { items: new Array("Iceball"), amt: 8 }, { items: new Array("Nova Matter"), amt: 1 }), 1),
+    new Array("Nova Blade", new Array({ items: new Array("Purple Concrete"), amt: 2 }, { items: new Array("Knight Heart"), amt: 10 }, { items: new Array("Voltite Dust"), amt: 1 }), 1),
+    new Array("Voltplate Helmet", new Array({ items: new Array("Iron Helmet"), amt: 1 }, { items: new Array("Moonstone"), amt: 2 }, { items: new Array("Voltite Dust"), amt: 1 }), 1),
+    new Array("Voltplate Chestplate", new Array({ items: new Array("Diamond Chestplate"), amt: 1 }, { items: new Array("Dusk Moss"), amt: 2 }, { items: new Array("Voltite Cell"), amt: 1 }), 1),
+    new Array("Voltplate Boots", new Array({ items: new Array("Diamond Boots"), amt: 1 }, { items: new Array("White Wool"), amt: 4 }, { items: new Array("Voltite Dust"), amt: 1 }), 1),
+    new Array("Green Paintball", new Array({ items: new Array("Chili Pepper Block"), amt: 1 }, { items: new Array("Magma"), amt: 4 }, { items: new Array("Apple"), amt: 4 }, { items: new Array("Comet Core"), amt: 1 }), 1),
+    new Array("Purple Paintball", new Array({ items: new Array("Iceball"), amt: 4 }, { items: new Array("Comet Shard"), amt: 4 }, { items: new Array("Gold Bar"), amt: 2 }), 1)
+  );
+  for (const r of wbRecs) {
+    try { api.editItemCraftingRecipes(pid, r.at(0), new Array({ requires: r.at(1), produces: r.at(2), station: "Workbench" })); } catch (e) {}
+  }
+  try {
+    api.editItemCraftingRecipes(pid, "Iron Blade", new Array(
+      { requires: new Array({ items: new Array("Obsidian"), amt: 2 }, { items: new Array("Gold Bar"), amt: 1 }, { items: new Array("Iron Sword"), amt: 1 }), produces: 1, station: "Workbench" },
+      { requires: new Array({ items: ALL_BLADE_ITEMS, amt: 2 }), produces: 1, station: "Workbench" }
+    ));
+    api.editItemCraftingRecipes(pid, "Voltite Cell", new Array({ requires: new Array({ items: new Array("Comet Core"), amt: 1 }, { items: new Array("Coal"), amt: 1 }), produces: 1, station: "Furnace" }));
+    api.editItemCraftingRecipes(pid, "Nova Matter", new Array({ requires: new Array({ items: new Array("Voltite Cell"), amt: 1 }, { items: new Array("Coal"), amt: 1 }), produces: 1, station: "Furnace" }));
+    api.editItemCraftingRecipes(pid, "Voltite Dust", new Array(
+      { requires: new Array({ items: new Array("Radiant Spark"), amt: 1 }), produces: 1, station: "Workbench" },
+      { requires: new Array({ items: new Array("Nova Matter"), amt: 1 }, { items: new Array("Coal"), amt: 1 }), produces: 1, station: "Furnace" }
+    ));
+  } catch (e) {}
+}
+function getBladeTier(t) { return Math.min(5, 1 + Math.floor((t * 5) / BLADES.length)); }
+function getBladeStage(t, k, s, isBrk, pid) {
+  const en = isEn(pid);
+  if (isBrk) return { tag: en ? "[Broken]" : "[折損]", mult: 0.2, sealed: false };
+  const req = BLADES.at(t).sealReq || 0;
+  if (req > 0 && s < req) return { tag: en ? "[Sealed]" : "[封印]", mult: 0.65, sealed: true };
+  if (s >= 100 && k >= 30) return { tag: en ? "[Bewitched]" : "[妖刀]", mult: 1.35, sealed: false };
+  if (s >= 50) return { tag: en ? "[Awakened]" : "[封刀]", mult: 1.15, sealed: false };
+  return { tag: "", mult: 1.0, sealed: false };
+}
+function mkAttrs(t, k, s, ref, dur, maxD, pid) {
+  const b = BLADES.at(t);
+  const isBrk = dur <= 0;
+  const st = getBladeStage(t, k, s, isBrk, pid);
+  const tier = getBladeTier(t);
+  const tierBaseDmg = tier * 2;
+  const atk = isBrk ? 2 : Math.round((tierBaseDmg + ref) * st.mult);
+  const dispBName = bName(b, pid);
+  const dispSName = bSa(b, pid);
+  const desc = isEn(pid)
+    ? "Tier:" + tier + " | ATK:" + atk + " | Kills:" + k + " | Soul:" + s + (st.sealed ? " (Unseal at Soul:" + b.sealReq + ")" : "") + " | SA:" + dispSName
+    : "Tier:" + tier + " | 攻撃力:" + atk + " | 撃破:" + k + " | 魂:" + s + (st.sealed ? " (開眼まで魂:" + b.sealReq + ")" : "") + " | SA:" + dispSName;
+  return {
+    customDisplayName: st.tag + dispBName + " +" + ref + " [" + dur + "/" + maxD + "]",
+    customDescription: desc,
+    customAttributes: {
+      isSB: true, t: t, k: k, s: s, ref: ref, dur: dur, maxD: maxD, isBrk: isBrk, sealed: st.sealed, u: bladeUid(),
+      enchantments: isBrk ? {} : { "Attack Speed": 5 },
+      enchantmentTier: "Tier " + tier
+    }
+  };
+}
+const sbSnap = {};
+function sbBlade(it) {
+  if (!it) return false;
+  const ca = it.attributes && it.attributes.customAttributes;
+  return !!(ca && ca.isSB) || ALL_BLADE_ITEMS.indexOf(it.name) >= 0;
+}
+function sbSave(pid) {
+  const sn = new Array();
+  for (let s = 0; s <= 51; s++) {
+    const it = api.getItemSlot(pid, s);
+    sn.push(sbBlade(it) ? { name: it.name, amount: it.amount, attrs: it.attributes } : null);
+  }
+  sbSnap[pid] = sn;
+}
+function sbScore(attrs) {
+  const ca = attrs && attrs.customAttributes;
+  if (!ca || !ca.isSB) return -1;
+  return (ca.ref || 0) * 1000000 + (ca.s || 0) * 1000 + (ca.k || 0) * 10 + Math.max(0, (ca.maxD || 0) - (ca.dur || 0));
+}
+function sbRestore(pid) {
+  const sn = sbSnap[pid];
+  if (!sn) return;
+  const cur = new Array();
+  for (let s = 0; s <= 51; s++) cur.push(api.getItemSlot(pid, s));
+  for (let s = 0; s <= 51; s++) {
+    const o = sn[s], it = cur[s];
+    if (!o || !it || it.name !== o.name || !(it.amount > o.amount)) continue;
+    let best = o.attrs;
+    for (let t = 0; t <= 51; t++) {
+      const d = sn[t];
+      if (t === s || !d || d.name !== o.name) continue;
+      const c = cur[t];
+      if (c && c.name === d.name && c.amount >= d.amount) continue;
+      if (sbScore(d.attrs) > sbScore(best)) best = d.attrs;
+    }
+    if (sbScore(best) < 0) continue;
+    api.setItemSlot(pid, s, it.name, it.amount, best);
+  }
+}
+function bladeUid() {
+  return Math.floor(api.now()).toString(36) + Math.floor(Math.random() * 1679616).toString(36);
+}
+function bladeMaker(pid, it) {
+  const ca = it.attributes && it.attributes.customAttributes;
+  if (ca && ca.isSB) {
+    const keep = () => mkAttrs(ca.t, ca.k, ca.s, ca.ref, ca.dur, ca.maxD, pid);
+    if (ca.isBrk) return { keep: keep, extra: keep };
+    const bb = BLADES.at(ca.t);
+    return { keep: keep, extra: () => mkAttrs(ca.t, 0, 0, 0, bb.maxDur, bb.maxDur, pid) };
+  }
+  if (ca) return null;
+  const idx = BLADES.findIndex(b => b.item === it.name);
+  if (idx === -1) return null;
+  const b = BLADES.at(idx);
+  const fresh = () => mkAttrs(idx, 0, 0, 0, b.maxDur, b.maxDur, pid);
+  return { keep: fresh, extra: fresh };
+}
+function splitBlade(pid, slot, dropRest) {
+  const it = api.getItemSlot(pid, slot);
+  if (!it || !(it.amount > 1)) return false;
+  const mk = bladeMaker(pid, it);
+  if (!mk) return false;
+  const saved = new Array();
+  const stash = (s) => {
+    const x = api.getItemSlot(pid, s);
+    if (!x) return;
+    saved.push({ s: s, x: x });
+    api.setItemSlot(pid, s, "Dirt", 1, { customDisplayName: "SB" });
+  };
+  let rest = it.amount - 1;
+  try {
+    for (let s = 0; s <= 51; s++) {
+      const x = api.getItemSlot(pid, s);
+      if (x && x.name === it.name) stash(s);
+    }
+    while (rest > 0) {
+      const at = mk.extra();
+      const u = at.customAttributes.u;
+      let g = 0;
+      try { g = api.giveItem(pid, it.name, 1, at); } catch (e) {}
+      if (!g) break;
+      for (let s = 0; s <= 51; s++) {
+        const x = api.getItemSlot(pid, s);
+        if (x && x.attributes && x.attributes.customAttributes && x.attributes.customAttributes.u === u) { stash(s); break; }
+      }
+      rest--;
+    }
+  } finally {
+    for (const r of saved) {
+      if (r.s !== slot) api.setItemSlot(pid, r.s, r.x.name, r.x.amount, r.x.attributes);
+    }
+    if (rest > 0 && dropRest) {
+      const p = api.getPosition(pid);
+      while (rest > 0) {
+        try { api.createItemDrop(p.at(0), p.at(1) + 0.5, p.at(2), it.name, 1, false, mk.extra()); } catch (e) {}
+        rest--;
+      }
+    }
+    api.setItemSlot(pid, slot, it.name, 1 + rest, mk.keep());
+  }
+  return true;
+}
+function putBlade(pid, slot, name, attrs) {
+  splitBlade(pid, slot, true);
+  api.setItemSlot(pid, slot, name, 1, attrs);
+  if (sbSnap[pid]) {
+    const x = api.getItemSlot(pid, slot);
+    sbSnap[pid][slot] = sbBlade(x) ? { name: x.name, amount: x.amount, attrs: x.attributes } : null;
+  } else sbSave(pid);
+}
+function ensureBladeData(pid, slot, item) {
+  if (!item) return null;
+  if (item.attributes && item.attributes.customAttributes && item.attributes.customAttributes.isSB) return item.attributes.customAttributes;
+  const idx = BLADES.findIndex(b => b.item === item.name);
+  if (idx === -1) return null;
+  const b = BLADES.at(idx);
+  const attrs = mkAttrs(idx, 0, 0, 0, b.maxDur, b.maxDur, pid);
+  putBlade(pid, slot, b.item, attrs);
+  const dispBName = bName(b, pid);
+  unlockAch(pid, "first_blade", "抜刀剣", dispBName + " を鍛造した", "SlashBlade", "Forged " + dispBName);
+  if (idx <= 4) giveSoul(pid, "Moonstone Dust", 1);
+  else giveSoul(pid, "Comet Shard", 1);
+  if (b.sealReq > 0) {
+    api.sendMessage(pid, isEn(pid)
+      ? "[Forged] " + dispBName + " forged! (Reach " + b.sealReq + " Soul to break its seal!)"
+      : "【銘刻】" + dispBName + " を鍛造しました（魂を " + b.sealReq + " 溜めると封印が解けて開眼します！）", { color: "aqua" });
+  } else {
+    api.sendMessage(pid, isEn(pid)
+      ? "[Forged] " + dispBName + " is complete and imbued with a soul!"
+      : "【銘刻】" + dispBName + " が完成し、魂が宿りました！", { color: "aqua" });
+  }
+  return attrs.customAttributes;
+}
+function normalizeAllNames(pid, forceRefresh) {
+  const en = isEn(pid);
+  sbRestore(pid);
+  for (let s = 0; s <= 51; s++) {
+    const it = api.getItemSlot(pid, s);
+    if (!it) continue;
+    if (it.amount > 1 && splitBlade(pid, s, false)) continue;
+    if (it.name === "Reactor Blueprint" && it.attributes && it.attributes.customAttributes && it.attributes.customAttributes.isSBGuide) {
+      if (forceRefresh) api.setItemSlot(pid, s, it.name, it.amount, getGuideBookAttrs(pid));
+      continue;
+    }
+    if (it.attributes && it.attributes.customAttributes && it.attributes.customAttributes.isSB) {
+      if (forceRefresh) {
+        const a = it.attributes.customAttributes;
+        api.setItemSlot(pid, s, it.name, it.amount, mkAttrs(a.t, a.k, a.s, a.ref, a.dur, a.maxD, pid));
+      }
+      continue;
+    }
+    const soulObj = SOULS[it.name];
+    const boxDisp = getBoxName(it.name, pid);
+    const gearDisp = getGearName(it.name, pid);
+    const matDisp = getMatName(it.name, pid);
+    const hdlDisp = getHandleName(it.name, pid);
+    const targetName = soulObj ? sName(it.name, pid) : (boxDisp || gearDisp || matDisp || hdlDisp);
+    if (targetName && (forceRefresh || !it.attributes || !it.attributes.customDisplayName)) {
+      const gauge = (it.attributes && it.attributes.customAttributes && it.attributes.customAttributes.gauge) || 0;
+      const dispFinal = it.name === "Dusk Moss" ? targetName + " [" + gauge + "/100]" : targetName;
+      const descFinal = soulObj
+        ? getSoulDesc(it.name, pid, gauge)
+        : (boxDisp
+          ? (en ? "Combine with prerequisite blade at Workbench to forge" : "作業台で前提の刀と組み合わせて鍛造する材料箱")
+          : (gearDisp
+            ? (en ? "Soul Gear & Talisman Add-on Equipment" : "魂装・護符アドオン装備")
+            : (hdlDisp
+              ? (en ? "Broken Blade Hilt (Used for forging advanced blades)" : "折れた刀の柄（上位刀剣の鍛造素材）")
+              : (en ? "SlashBlade Forging Material" : "抜刀剣の鍛造用素材"))));
+      const newAttrs = { customDisplayName: dispFinal, customDescription: descFinal };
+      if (it.attributes && it.attributes.customAttributes) newAttrs.customAttributes = it.attributes.customAttributes;
+      api.setItemSlot(pid, s, it.name, it.amount, newAttrs);
+    }
+  }
+  sbSave(pid);
+}
+function getRank(pts) {
+  return pts >= 150 ? 6 : pts >= 120 ? 5 : pts >= 90 ? 4 : pts >= 60 ? 3 : pts >= 35 ? 2 : pts >= 15 ? 1 : 0;
+}
+const SHEATH_ITEM = "Knight Sword";
+function syncSheathAndSE(pid) {
+  const slot = api.getSelectedInventorySlotI(pid);
+  const h = api.getItemSlot(pid, slot);
+  const a = ensureBladeData(pid, slot, h);
+  const isSB = a && !a.isBrk;
+  const isBrkHeld = h && (!!HANDLE_NAMES[h.name] || (a && a.isBrk));
+  const gear = getSoulGear(pid);
+  const prev = activeBuffs[pid] || new Array();
+  const next = new Array();
+  if (isSB) {
+    for (const ef of BLADES.at(a.t || 0).effs) next.push(ef);
+  } else if (isBrkHeld) {
+    next.push(new Array("Speed", 1));
+  }
+  if (gear.tenguTabi) {
+    next.push(new Array("Speed", 1));
+    next.push(new Array("Jump Boost", 1));
+  }
+  for (const p of prev) {
+    const ef = p.at(0);
+    if (!next.some(n => n.at(0) === ef)) {
+      try { api.removeEffect(pid, ef); } catch (e) {}
+    }
+  }
+  for (const n of next) {
+    try { api.applyEffect(pid, n.at(0), 1500, { inbuiltLevel: n.at(1) }); } catch (e) {}
+  }
+  activeBuffs[pid] = next;
+  let sheathTarget = null;
+  if (isSB) {
+    sheathTarget = SHEATH_ITEM;
+  }
+  if (sheathedItem[pid] !== sheathTarget) {
+    sheathedItem[pid] = sheathTarget;
+    try {
+      if (sheathTarget) {
+        api.updateEntityNodeMeshAttachment(pid, "TorsoNode", "BloxdBlock", { blockName: sheathTarget, size: 0.28, meshOffset: new Array(0, 0, 0) }, new Array(0.28, 0.05, 0.12), new Array(0.65, 0, -1.55));
+      } else {
+        api.updateEntityNodeMeshAttachment(pid, "TorsoNode", null);
+      }
+    } catch (e) {}
+  }
+}
+function updUI(pid) {
+  const en = isEn(pid);
+  const hng = hunger[pid] !== undefined ? hunger[pid] : 20;
+  const ex = isEXState(pid);
+  const h = api.getHeldItem(pid);
+  const lines = new Array();
+  if (h && h.attributes && h.attributes.customAttributes && h.attributes.customAttributes.isSB) {
+    const a = h.attributes.customAttributes;
+    const b = BLADES.at(a.t || 0);
+    const st = getBladeStage(a.t || 0, a.k || 0, a.s || 0, a.isBrk, pid);
+    const r = getRank((stylish[pid] || { pts: 0 }).pts);
+    lines.push(
+      { str: "== SLASH BLADE ==\n", style: { color: "#55FFFF", fontWeight: "bold" } },
+      { str: "RANK: [ " + RANKS.at(r) + " ]\n", style: { color: R_COLS.at(r), fontWeight: "bold", fontSize: "20px" } },
+      { str: st.tag + bName(b, pid) + " +" + a.ref + "\n", style: { color: a.isBrk ? "#FF5555" : (st.sealed ? "#AAAAAA" : "#FFFFFF") } },
+      { str: (en ? "Durability: " : "耐久: ") + a.dur + "/" + a.maxD + (en ? " | Soul: " : " | 魂: ") + a.s + "\n", style: { color: "#FFD700" } },
+      { str: "SA: " + bSa(b, pid) + "\n", style: { color: "#FF55FF" } }
+    );
+  }
+  const hCol = hng <= 6 ? "#FF5555" : (hng >= 15 ? "#55FF55" : "#FFFF55");
+  lines.push({
+    str: (en ? "Hunger: " : "満腹度: ") + hng + "/20" + (ex ? (en ? " [EX Boost]" : " [EX強化]") : ""),
+    style: { color: hCol, fontWeight: "bold" }
+  });
+  if (typeof mhRightLines === "function") {
+    try { for (const l of mhRightLines(pid)) lines.push(l); } catch (e) {}
+  }
+  try { api.setClientOption(pid, "RightInfoText", lines); } catch (e) {}
+}
+function sendHelp(pid) {
+  if (isEn(pid)) {
+    api.sendMessage(pid, "=== [SlashBlade MOD] How to Play & Command Guide ===", { color: "gold", fontWeight: "bold" });
+    api.sendMessage(pid, "1. Forging & Material Boxes: Hit mobs for your first 'Tiny Proud Soul' (5% 'Proud Soul' on kill)! Craft Wood Sword + 2 Logs + 1 Tiny Proud Soul for 'Wooden'. Craft Material Boxes at the Workbench and combine with prerequisite blades to evolve!", { color: "aqua" });
+    api.sendMessage(pid, "2. Soul Loop, Repair & Refine: Soul Ingot -> [Furnace + Coal] -> Soul Sphere -> Soul Crystal -> Soul Trapezohedron. Place a Soul item right next to a blade & press [Sneak + E] to refine (Tiny 25% / Proud 50% / Ingot 75% / Sphere 100%) or repair broken blades (Proud Soul only: 100%)!", { color: "yellow" });
+    api.sendMessage(pid, "3. EX State: When hungry (Hunger <= 6), all arts and combos enter EX Boost!", { color: "lightpurple" });
+    api.sendMessage(pid, "4. Commands: !help (Guide) / !action (Combos, Dodge, Summoned Swords & SA) / !recipe (All 19 Blades & Recipes) / !language (Switch JA/EN)", { color: "white" });
+  } else {
+    api.sendMessage(pid, "=== 【抜刀剣MOD】遊び方・コマンドガイド ===", { color: "gold", fontWeight: "bold" });
+    api.sendMessage(pid, "1. 鍛造と材料箱: 初撃で「薄魂片」、モブ討伐で「刀の魂片」(5%)を入手！木の剣+原木2+薄魂片1で「木偶」を作ろう。2本目以降は作業台で「刀剣の材料箱『〇〇』」を作り、前提の刀と合成して進化！", { color: "aqua" });
+    api.sendMessage(pid, "2. 魂ループ＆修理・強化: 魂塊→[かまど+石炭]→魂珠→魂晶→揺蕩う刀の魂結晶。刀の右隣に魂素材を置いて[しゃがみ+E]で強化（薄魂片25%・魂片50%・魂塊75%・魂珠100%）。折れた刀は「刀の魂片」のみで100%修復！", { color: "yellow" });
+    api.sendMessage(pid, "3. EX強化状態: 空腹(満腹度6以下)のときに全技・コンボがEX強化されます！", { color: "lightpurple" });
+    api.sendMessage(pid, "4. チャットコマンド: !help (解説) / !action (全コンボ・回避・幻影剣・奥義一覧) / !recipe (全19刀剣・材料箱・魂レシピ一覧) / !language (日英切り替え)", { color: "white" });
+  }
+}
+function sendActions(pid) {
+  if (isEn(pid)) {
+    api.sendMessage(pid, "=== [SlashBlade MOD] Arts & Controls (!action) ===", { color: "gold", fontWeight: "bold" });
+    api.sendMessage(pid, "[Basic Combos] Ground Attack x3: Combo A (3-hit AoE) / Delay after 2nd hit: Combo B (Heavy Slash) / Mid-air Attack: Aerial Rave / Mid-air + Sneak + Attack: Aerial Cleave", { color: "aqua" });
+    api.sendMessage(pid, "[Launch & Dash] Backward + Attack: Upper Slash (EX: Jumping Slash) / Move + E: Rapid Slash (Point-blank: Rising Star)", { color: "lime" });
+    api.sendMessage(pid, "[Special Arts & Iaido] Stand Still + E: Blade Special Art (SA) / Sneak + Attack: Orbiting Swords & Iai Stance (1.8x next hit within 2s; Sneak + Attack again to fire all)", { color: "lightpurple" });
+    api.sendMessage(pid, "[Summoned Swords] Sneak + E: Shoot Sword (Marks target) / Move + Sneak + E: Blistering Swords (6-shot) / Backward + Sneak + E: Storm Swords / Mid-air + E: Heavy Rain Swords", { color: "yellow" });
+    api.sendMessage(pid, "[Dodge & Mobility] Move + Tap Sneak: 3x Dodge Step / Mid-air Backward + Tap Sneak: Backstep / Stand + Tap Sneak (0.4s): Just Guard / Mid-air above enemy + Tap Sneak: Enemy Step & Air Trick / Mid-air near wall + Sneak: Wall Kick", { color: "white" });
+  } else {
+    api.sendMessage(pid, "=== 【抜刀剣MOD】全技・アクション操作一覧 (!action) ===", { color: "gold", fontWeight: "bold" });
+    api.sendMessage(pid, "【基本コンボ】地上攻撃連打: Combo A(3連斬・範囲攻撃) / 2撃目後に少し待って攻撃: Combo B(高威力横薙ぎ) / 空中攻撃連打: Aerial Rave(滞空斬り) / 空中+しゃがみ+攻撃: 兜割り(Aerial Cleave)", { color: "aqua" });
+    api.sendMessage(pid, "【打ち上げ・突進】後退しながら攻撃: Upper Slash(打ち上げ斬り・空腹EX時は追従上昇Jumping Slash) / 移動しながらE: Rapid Slash(神速突進・密着時打ち上げRising Star)", { color: "lime" });
+    api.sendMessage(pid, "【抜刀奥義・居合】立ち止まってE: 固有抜刀奥義(SA) / しゃがみ+攻撃: 円陣幻影剣展開＆居合の構え(2秒以内次撃1.8倍) / 円陣展開中に再度しゃがみ+攻撃: 円陣幻影剣一斉発射！", { color: "lightpurple" });
+    api.sendMessage(pid, "【幻影剣(経験値不要)】しゃがみ+E: 幻影剣射出(命中時マーク付与) / 移動+しゃがみ+E: 急襲幻影剣(6連射) / 後退+しゃがみ+E: 列風幻影剣(敵包囲ノックバック) / 空中+E: 五月雨幻影剣", { color: "yellow" });
+    api.sendMessage(pid, "【回避・防御・特殊移動】移動+しゃがみ一瞬: 3連続回避ステップ / 空中後退+しゃがみ一瞬: バックステップ / 立ち止まってタイミングよくしゃがみ(0.4秒): ジャストガード / 敵の真上で空中しゃがみ一瞬: 敵踏台ジャンプ＆エアトリックワープ / 壁際空中しゃがみ: 壁蹴りジャンプ", { color: "white" });
+  }
+}
+function sendRecipes(pid) {
+  if (isEn(pid)) {
+    api.sendMessage(pid, "=== [SlashBlade MOD] Crafting & Smelting Recipes ===", { color: "gold", fontWeight: "bold" });
+    api.sendMessage(pid, "[Soul Smelting] 4 Tiny=Proud Soul | 1 Proud=4 Tiny | 2 Proud+Iron=Soul Ingot | [Furnace+Coal] Ingot->Sphere->Crystal->Trapezohedron | [Workbench] 1 Ethereal=1 Trapezohedron + 1 Tiny", { color: "yellow" });
+    api.sendMessage(pid, "[Material Boxes] Bamboo: 2 Stick+Chest+Tiny | Vanity: Raw Mutton+Iron Frag+Cotton+Chest+Black Wool+3 Leaves+Proud | White: Gold+2 Trapezohedron+Chest | Crimson: 2 Ingot+Crystal+Chest | Iron: 4 Fireball+Sphere+Iron Blk+Chest+Coal Blk+Cotton+Gold", { color: "aqua" });
+    api.sendMessage(pid, "[High Boxes] Tukumo: Green Conc+2 Sphere+Diamond Blk+Coal Blk+Moonstone Blk+Iron Blk+Gold Blk+Chest | White Fox: Obsidian+White Wool+4 Fireball+Chest+Crystal+Wheat+White Conc (Black Fox: Black Conc) | Muramasa: 4 Rocky Dirt+Trapezohedron+Chest", { color: "lightpurple" });
+    api.sendMessage(pid, "[Blades] Wooden: Wood Sword+2 Log+Tiny | Mumei: 2 Obsidian+Gold+Iron Sword OR Any 2 Blades | Bamboo Light: Wooden+Bamboo Box | Silver Paper: Bamboo Light+Vanity Box | Tagayasan: Silver Paper+6 Golem Eye+Ingot | White Sheath: Wooden+White Box | Great Sword: White Sheath+4 Fireball+Ingot | Crimson: Broken Silver Paper Hilt+Crimson Box | Hotaru: White Sheath+4 Torch+Gold Spikes+2 Ingot | SlashBlade: Broken White Hilt+Iron Box", { color: "lime" });
+    api.sendMessage(pid, "[Bewitched/God Blades] Kare: SlashBlade+Sphere | Yasha: SlashBlade+2 Chili Blk+8 Magma+2 Trapezohedron | Orochiagito: Yasha+4 Trapezohedron+2 Diamond | Yuzuki: SlashBlade+Tukumo Box | White/Black Fox: Crimson+Fox Box | Muramasa: SlashBlade+Muramasa Box | Sange: Broken Astral Hilt+2 Chili Blk+8 Magma+8 Iceball+Crystal | Yamato: 2 Purple Conc+10 Knight Heart+1 Trapezohedron", { color: "red" });
+    api.sendMessage(pid, "[Soul Gear & Charms] White Fox Mask: Iron Helm+2 Moonstone+Trapezohedron | Asura Haori: Diamond Chest+2 Starving+Sphere | Tengu Tabi: Diamond Boots+4 White Wool+Trapezohedron | Gluttony Magatama(Green PB): Chili Blk+4 Magma+4 Apple+Ingot | Soul Rosary(Purple PB): 4 Iceball+4 Proud+2 Gold", { color: "gold" });
+  } else {
+    api.sendMessage(pid, "=== 【抜刀剣MOD】クラフト＆精錬レシピ一覧 ===", { color: "gold", fontWeight: "bold" });
+    api.sendMessage(pid, "【魂精錬】薄魂片x4=魂片 / 魂片x1=薄魂片x4 / 魂片x2+鉄=魂塊 / [かまど]魂塊+石炭=魂珠 / [かまど]魂珠+石炭=魂晶 / [かまど]魂晶+石炭=揺蕩う魂結晶 / [作業台]幽玄x1=揺蕩う魂結晶1+薄魂片1", { color: "yellow" });
+    api.sendMessage(pid, "【材料箱(作業台)】竹:棒2+チェスト+薄魂片 | 見栄:生羊肉+鉄の破片+綿+チェスト+黒羊毛+葉3+魂片 | 白:金+揺蕩う2+チェスト | 紅玉:魂塊2+魂晶+チェスト | 鉄:Fireball4+魂珠+鉄ブロック+チェスト+石炭ブロック+綿+金", { color: "aqua" });
+    api.sendMessage(pid, "【上位材料箱】付喪:緑コンク+魂珠2+ダイヤブロック+石炭ブロック+ムーンストーンブロック+鉄ブロック+金ブロック+チェスト | 白狐:黒曜石+白羊毛+Fireball4+チェスト+魂晶+小麦+白コンク(黒狐は黒コンク) | 村正:ロッキーダート4+揺蕩う+チェスト", { color: "lightpurple" });
+    api.sendMessage(pid, "【刀剣鍛造】木偶:木剣+原木2+薄魂片 | 無名:黒曜石2+金+鉄剣 または 刀2本 | 竹光:木偶+箱「竹」 | 銀紙:竹光+箱「見栄」 | 鉄刀木:銀紙+Golem Eye6+魂塊 | 白鞘:木偶+箱「白」 | 大太刀「」:白鞘+Fireball4+魂塊 | 紅玉:折れた銀紙の柄+箱「紅玉」 | 螢:白鞘+松明4+金スパイク+魂塊2 | 抜刀剣「」:折れた白鞘+箱「鉄」", { color: "lime" });
+    api.sendMessage(pid, "【妖刀・神剣】枯れの太刀:抜刀剣「」+魂珠 | ヤシャ:抜刀剣「」+唐辛子ブロック2+マグマ8+揺蕩う2 | オロチアギト:ヤシャ+揺蕩う4+ダイヤ2 | 結月:抜刀剣「」+箱「付喪」 | 白狐/黒狐:紅玉+箱「白狐/黒狐」 | 村正:抜刀剣「」+箱「村正」 | 散華:折れた星辰の柄+唐辛子ブロック2+マグマ8+Iceball8+魂晶 | 閻魔刀:紫コンク2+ナイトの心臓10+揺蕩う魂結晶1", { color: "red" });
+    api.sendMessage(pid, "【魂装・護符】白狐の面:鉄ヘルム+ムーンストーン2+揺蕩う | 修羅の羽織:ダイヤ胸当+飢渇く2+魂珠 | 天狗の足袋:ダイヤ靴+白羊毛4+揺蕩う | 飽食の勾玉(緑PB):唐辛子ブロック+マグマ4+リンゴ4+魂塊 | 招魂の数珠(紫PB):Iceball4+魂片4+金2", { color: "gold" });
+  }
+}
+function readBookPage(pid) {
+  const p = (bookPage[pid] || 0) + 1;
+  bookPage[pid] = p >= 4 ? 0 : p;
+  snd(pid, "stone1", 1.5);
+  if (isEn(pid)) {
+    if (p === 1) {
+      api.sendMessage(pid, "=== [Guide 1/4] Commands, Material Boxes & Soul Crystal Loop ===", { color: "gold", fontWeight: "bold" });
+      api.sendMessage(pid, "- Chat Commands: !help (Guide) / !action (All Combos & Arts) / !recipe (All Recipes) / !language (Switch JA/EN)", { color: "white" });
+      api.sendMessage(pid, "- Forging & Refining: Place a Soul item right next to a blade & press [Sneak + E] to refine (Tiny 25% / Proud 50% / Ingot 75% / Sphere 100%) or repair broken blades (Proud Soul only: 100%).", { color: "aqua" });
+      api.sendMessage(pid, "- Soul Crystal Loop: Ingot -> Sphere -> Crystal -> 'Soul Trapezohedron' (Furnace + Coal). Sneak + E with Trapezohedron -> 'Starving Soul Crystal' -> Auto-repairs in hotbar & ascends to 'Ethereal' at 100 gauge!", { color: "yellow" });
+    } else if (p === 2) {
+      sendActions(pid);
+    } else if (p === 3) {
+      api.sendMessage(pid, "=== [Guide 3/4] Soul Gear, Charms & EX Boost ===", { color: "gold", fontWeight: "bold" });
+      api.sendMessage(pid, "- EX State: When hungry (Hunger <= 6), all arts and combos are EX-boosted!", { color: "lightpurple" });
+      api.sendMessage(pid, "- White Fox Mask (Voltplate Helm): 35% auto Just Guard / Asura Haori (Voltplate Chest): -50% SA cooldown & 1.25x SA DMG", { color: "aqua" });
+      api.sendMessage(pid, "- Tengu Tabi (Voltplate Boots): Speed I, Jump I & up to 3x Wall Kick / Gluttony Magatama (Green PB): 50% slower hunger & +2 food / Soul Rosary (Purple PB): 1.5x soul drops & soul gain", { color: "lime" });
+    } else {
+      sendRecipes(pid);
+    }
+  } else {
+    if (p === 1) {
+      api.sendMessage(pid, "=== 【指南書 1/4】コマンド一覧・材料箱・魂結晶ループ ===", { color: "gold", fontWeight: "bold" });
+      api.sendMessage(pid, "・チャットコマンド: !help (遊び方) / !action (全技・コンボ・回避操作一覧) / !recipe (全レシピ一覧) / !language (日英切り替え)", { color: "white" });
+      api.sendMessage(pid, "・強化と修理: 刀の【すぐ右隣】に魂素材を置き[しゃがみ+E]で強化（薄魂片25%・魂片50%・魂塊75%・魂珠100%）。折れた刀の修復は「刀の魂片」のみで100%成功します。", { color: "aqua" });
+      api.sendMessage(pid, "・魂結晶ループ: 魂塊→魂珠→魂晶→「揺蕩う刀の魂結晶」(かまど+石炭)。揺蕩う魂結晶で[しゃがみ+E]→「飢渇く魂結晶」へ変化→ホットバーで自動修復＆ゲージ100で「幽玄」へ昇華！", { color: "yellow" });
+    } else if (p === 2) {
+      sendActions(pid);
+    } else if (p === 3) {
+      api.sendMessage(pid, "=== 【指南書 3/4】魂装防具・ペイントボール護符・EX強化 ===", { color: "gold", fontWeight: "bold" });
+      api.sendMessage(pid, "・EX強化状態: 空腹(満腹度6以下)のときに全技・コンボがEX強化されます！", { color: "lightpurple" });
+      api.sendMessage(pid, "・白狐の面(ボルトヘルム): 35%で自動ジャストガード発動 / 修羅の羽織(ボルト胸当): SAクールタイム半減＆威力1.25倍", { color: "aqua" });
+      api.sendMessage(pid, "・天狗の足袋(ボルト靴): 神速I＆跳躍I＆壁蹴り最大3回(空中) / 飽食の勾玉(緑PB): 空腹減少半減＆食事回復+2 / 招魂の数珠(紫PB): 魂ドロップ＆獲得魂1.5倍", { color: "lime" });
+    } else {
+      sendRecipes(pid);
+    }
+  }
+}
+function sendWelcome(pid) {
+  api.sendMessage(pid, "【抜刀剣MOD】ようこそ！遊び方は !help 、言語切り替え（日本語 / English）は !language を入力してください。", { color: "aqua" });
+  api.sendMessage(pid, "[SlashBlade MOD] Welcome! Type !help for guide, or !language to switch language (Japanese / English).", { color: "yellow" });
+}
+onPlayerJoin = (pid) => {
+  hunger[pid] = 20;
+  hungerTicks[pid] = 0;
+  if (!playerLang[pid]) playerLang[pid] = "ja";
+  regRecipes(pid);
+  giveGuideBook(pid);
+  sendWelcome(pid);
+};
+onPlayerLeave = (pid) => {
+  delete hunger[pid];
+  delete hungerTicks[pid];
+  delete stylish[pid];
+  delete combo[pid];
+  delete orbitSwords[pid];
+  delete activeBuffs[pid];
+  delete sheathedItem[pid];
+  delete sbSnap[pid];
+};
+for (const id of api.getPlayerIds()) {
+  if (hunger[id] === undefined) hunger[id] = 20;
+  if (!playerLang[id]) playerLang[id] = "ja";
+  regRecipes(id);
+  giveGuideBook(id);
+}
+onPlayerChat = (pid, msg) => {
+  const m = msg.trim();
+  const ml = m.toLowerCase();
+  if (ml === "!language" || ml === "!lang" || ml === "/language" || ml === "/lang" || ml.startsWith("!language ") || ml.startsWith("!lang ")) {
+    const arg = ml.split(" ").at(1);
+    if (arg === "en" || arg === "english") playerLang[pid] = "en";
+    else if (arg === "ja" || arg === "jp" || arg === "japanese") playerLang[pid] = "ja";
+    else playerLang[pid] = isEn(pid) ? "ja" : "en";
+    normalizeAllNames(pid, true);
+    updUI(pid);
+    if (isEn(pid)) {
+      api.sendMessage(pid, "[Language] Switched to English! All blade names, materials, gear, hilts, UI, and guides are now in English.", { color: "aqua", fontWeight: "bold" });
+    } else {
+      api.sendMessage(pid, "【言語設定】日本語に切り替えました！すべての刀剣名・素材・装備・柄・UI・ガイドが日本語になります。", { color: "aqua", fontWeight: "bold" });
+    }
+    return false;
+  }
+  if (ml === "!help" || ml === "/help") { sendHelp(pid); return false; }
+  if (ml === "!action" || ml === "!actions" || ml === "/action") { sendActions(pid); return false; }
+  if (ml === "!recipe" || ml === "!recipes" || ml === "/recipe") { sendRecipes(pid); return false; }
+  if (!isAdmin(pid)) return;
+  if (ml === "!getall") {
+    for (let i = 0; i < BLADES.length; i++) {
+      const b = BLADES.at(i);
+      api.giveItem(pid, b.item, 1, mkAttrs(i, 0, 0, 0, b.maxDur, b.maxDur, pid));
+    }
+    for (const k of Object.keys(SOULS)) giveSoul(pid, k, 64);
+    for (const [bKey, bVal] of Object.entries(BOX_NAMES)) {
+      api.giveItem(pid, bKey, 16, { customDisplayName: isEn(pid) ? bVal.en : bVal.ja, customDescription: isEn(pid) ? "Combine with prerequisite blade at Workbench to forge" : "作業台で前提の刀と組み合わせて鍛造する材料箱" });
+    }
+    for (const [gKey, gVal] of Object.entries(GEAR_NAMES)) {
+      api.giveItem(pid, gKey, 1, { customDisplayName: isEn(pid) ? gVal.en : gVal.ja, customDescription: isEn(pid) ? "Soul Gear & Talisman Add-on Equipment" : "魂装・護符アドオン装備" });
+    }
+    for (const [mKey, mVal] of Object.entries(MAT_NAMES)) {
+      api.giveItem(pid, mKey, 64, { customDisplayName: isEn(pid) ? mVal.en : mVal.ja, customDescription: isEn(pid) ? "SlashBlade Forging Material" : "抜刀剣の鍛造用素材" });
+    }
+    for (const [hKey, hVal] of Object.entries(HANDLE_NAMES)) {
+      api.giveItem(pid, hKey, 16, { customDisplayName: isEn(pid) ? hVal.en : hVal.ja, customDescription: isEn(pid) ? "Broken Blade Hilt (Used for forging advanced blades)" : "折れた刀の柄（上位刀剣の鍛造素材）" });
+    }
+    api.sendMessage(pid, isEn(pid) ? "[Admin] Granted all 19 SlashBlades, 10 Material Boxes, Soul Gear, Charms, Hilts & Materials!" : "【管理者】全19種の抜刀剣＆材料箱10種・魂装防具・ペイントボール護符・柄＆全素材を付与しました！", { color: "gold" });
+    return false;
+  }
+  if (ml === "!katana") {
+    const b = BLADES.at(0);
+    api.giveItem(pid, b.item, 1, mkAttrs(0, 0, 0, 0, b.maxDur, b.maxDur, pid));
+    giveSoul(pid, "Moonstone Dust", 1);
+    api.sendMessage(pid, isEn(pid) ? "Received Nameless Katana \"Wooden\" and Tiny Proud Soul!" : "無銘刀「木偶」と刀の薄魂片を入手しました！", { color: "aqua" });
+    return false;
+  }
+  if (ml === "!soul") {
+    giveSoul(pid, "Moonstone Dust", 16);
+    giveSoul(pid, "Comet Shard", 8);
+    api.sendMessage(pid, isEn(pid) ? "Received 16 Tiny Proud Souls and 8 Proud Souls!" : "刀の薄魂片16個・刀の魂片8個を入手しました！", { color: "lightpurple" });
+    return false;
+  }
+};
+function isAirborne(pid) {
+  const p = safePos(pid, null);
+  if (!p) return false;
+  try { return api.getBlock(Math.floor(p.at(0)), Math.floor(p.at(1) - 0.2), Math.floor(p.at(2))) === "Air"; } catch (e) { return false; }
+}
+function isSneak(pid) {
+  try { return api.isPlayerCrouching(pid) || api.getPlayerPose(pid) === "crouching"; } catch (e) { return false; }
+}
+function isMoving(pid) {
+  try {
+    const v = api.getVelocity(pid);
+    if (!v) return false;
+    return Math.hypot(v.at(0), v.at(2)) > 0.12;
+  } catch (e) { return false; }
+}
+function isMovingBackward(pid) {
+  try {
+    const v = api.getVelocity(pid);
+    const f = api.getPlayerFacingInfo(pid);
+    if (!v || !f) return false;
+    const spd = Math.hypot(v.at(0), v.at(2));
+    if (spd <= 0.1) return false;
+    const dot = v.at(0) * f.dir.at(0) + v.at(2) * f.dir.at(2);
+    return dot < -0.08;
+  } catch (e) { return false; }
+}
+function applyDebuff(aid, tid, debuff) {
+  if (!debuff || aid === tid) return;
+  try {
+    if (debuff === "Burn") {
+      burns[tid] = { ticks: 60, owner: aid, dmg: 3 };
+      api.applyEffect(tid, "FoxFireBurn", 3000, { icon: "Fireball", displayName: isEn(aid) ? "Crimson Burn" : "紅蓮炎上" });
+    } else if (debuff === "Wither") {
+      burns[tid] = { ticks: 80, owner: aid, dmg: 2 };
+      api.applyEffect(tid, "Weakness", 3000, { inbuiltLevel: 2 });
+    } else if (debuff === "Frozen") {
+      api.applyEffect(tid, "Frozen", 1500, { inbuiltLevel: 1 });
+    } else if (debuff === "Weakness") {
+      api.applyEffect(tid, "Weakness", 2500, { inbuiltLevel: 2 });
+      api.applyEffect(tid, "Slowness", 2500, { inbuiltLevel: 2 });
+    } else {
+      api.applyEffect(tid, debuff, 2000, { inbuiltLevel: 1 });
+    }
+  } catch (e) {}
+}
+function checkAwakeMsg(pid, t, oldS, oldK, newS, newK) {
+  const b = BLADES.at(t);
+  const req = b.sealReq || 0;
+  const name = bName(b, pid);
+  if (req > 0 && oldS < req && newS >= req) {
+    snd(pid, "level_up", 1.5);
+    api.sendMessage(pid, isEn(pid)
+      ? ("[Seal Broken] " + name + " has unleashed its true power!")
+      : ("【封印解除・開眼】" + name + " が真の力を解放した！"), { color: "gold", fontWeight: "bold" });
+  }
+  if (oldS < 50 && newS >= 50) {
+    snd(pid, "level_up", 1.3);
+    api.sendMessage(pid, isEn(pid)
+      ? ("[Awakened] " + name + " evolved into [Awakened]!")
+      : ("【封刀昇華】" + name + " が [封刀] へと進化した！"), { color: "aqua" });
+  }
+  if ((oldS < 100 || oldK < 30) && newS >= 100 && newK >= 30) {
+    unlockAch(pid, "awake_blade", "妖刀覚醒", "魂100＆撃破30に到達し妖刀へと覚醒した", "Bewitched Awakening", "Reached 100 Soul & 30 Kills to awaken a Bewitched Blade");
+    api.sendMessage(pid, isEn(pid)
+      ? ("[Bewitched] " + name + " ascended into a sinister [Bewitched] Blade!!")
+      : ("【妖刀覚醒】" + name + " が禍々しき [妖刀] へと昇華した！！"), { color: "lightpurple", fontWeight: "bold" });
+  }
+}
+function calcNormalHit(aid, tid, baseDmg) {
+  if (isSkillDmg || aid === tid) return baseDmg;
+  lastHitAt[aid] = api.now();
+  return performNormalAction(aid, tid, baseDmg);
+}
+function performNormalAction(aid, tid, baseDmg) {
+  const whiff = (tid === null);
+  let sweepHit = 0;
+  if (!whiff && (!achievements[aid] || !achievements[aid].has("first_hit"))) {
+    unlockAch(aid, "first_hit", "刀の薄魂片", "初めての攻撃で薄魂片を獲得", "Tiny Proud Soul", "Obtained Tiny Proud Soul on first strike");
+    giveSoul(aid, "Moonstone Dust", 1);
+  }
+  const slot = api.getSelectedInventorySlotI(aid);
+  const item = api.getItemSlot(aid, slot);
+  const a = ensureBladeData(aid, slot, item);
+  if (!a) return baseDmg;
+  let { t, k, s, ref, dur, maxD, isBrk } = a;
+  const b = BLADES.at(t);
+  const st = getBladeStage(t, k, s, isBrk, aid);
+  const now = api.now();
+  if (!stylish[aid]) stylish[aid] = { pts: 0, last: now };
+  stylish[aid].pts = Math.min(150, stylish[aid].pts + (whiff ? 0 : 5));
+  if (!whiff) stylish[aid].last = now;
+  const r = getRank(stylish[aid].pts);
+  const isEX = isEXState(aid);
+  const mult = RANK_MUL.at(r) * st.mult * (isEX ? 1.25 : 1.0);
+  if (!combo[aid] || now - combo[aid].time > 1100) combo[aid] = { step: 0, time: now, delayed: false };
+  const dt = now - combo[aid].time;
+  const isDelayed = combo[aid].step === 2 && dt >= 400 && dt <= 1050;
+  combo[aid].step = (combo[aid].step % 3) + 1;
+  combo[aid].time = now;
+  const step = combo[aid].step;
+  const air = isAirborne(aid);
+  const snk = isSneak(aid);
+  const back = isMovingBackward(aid);
+  if (snk && !air && !isBrk) {
+    const existingOrb = orbitSwords[aid];
+    if (existingOrb && now < existingOrb.end) {
+      delete orbitSwords[aid];
+      const pPos = safePos(aid, null);
+      const face = api.getPlayerFacingInfo(aid);
+      if (pPos && face) {
+        const hLen = Math.hypot(face.dir.at(0), face.dir.at(2)) || 1;
+        const rx = -face.dir.at(2) / hLen, rz = face.dir.at(0) / hLen;
+        for (let i = -2; i <= 2; i++) {
+          projectiles.push({ owner: aid, pos: new Array(pPos.at(0) + rx * i * 0.5, pPos.at(1) + 1.3, pPos.at(2) + rz * i * 0.5), dir: new Array(face.dir.at(0), face.dir.at(1), face.dir.at(2)), dmg: Math.round(b.dmg * 0.65), col: b.col, life: now + 1800, mark: i === 0, slow: false, kb: false });
+        }
+      }
+      snd(aid, "bow_shoot", 1.8);
+      api.sendMessage(aid, isEn(aid) ? "[Orbiting Swords: Volley]!!" : "【円陣幻影剣・一斉発射】！！", { color: "aqua" });
+    } else {
+      orbitSwords[aid] = { end: now + 8000, dmg: Math.round(b.dmg * 0.5), col: b.col };
+      iaiCharge[aid] = now + 2000;
+      snd(aid, "beacon_activate", 1.5);
+      api.sendMessage(aid, isEn(aid)
+        ? "[Orbiting Swords & Iai Stance] Deployed! (Sneak+Attack again to volley / Normal attack within 2s for Crit Iai)"
+        : "【円陣幻影剣＆居合の構え】展開！（再度しゃがみ+攻撃で一斉発射 / 2秒以内通常攻撃で会心居合）", { color: "aqua" });
+    }
+  }
+  const tier = getBladeTier(t);
+  const tierBaseDmg = tier * 2;
+  let finDmg = isBrk ? 2 : Math.round((tierBaseDmg + ref) * mult);
+  const isIaiCrit = !isBrk && !snk && iaiCharge[aid] && now < iaiCharge[aid];
+  if (isIaiCrit) {
+    delete iaiCharge[aid];
+    finDmg = Math.round(finDmg * 1.8);
+    slashArc(aid, new Array(255, 220, 60, 1), 1.6, 3);
+    slashArc(aid, b.col, 1.4, 0);
+    playSlashAnim(aid, "sa");
+    snd(aid, "anvil_land", 1.7);
+    api.sendMessage(aid, isEn(aid) ? "[Critical Iai: Flash]!!" : "【会心居合・一閃】！！", { color: "gold", fontWeight: "bold" });
+  } else if (back && !air && !snk && !isBrk) {
+    finDmg = Math.round(finDmg * 1.2);
+    slashArc(aid, b.col, 1.3, 2);
+    playSlashAnim(aid, 2);
+    snd(aid, "sword_swing", 1.5);
+    try { api.applyImpulse(tid, 0, 13, 0); } catch (e) {}
+    if (isEX) {
+      api.setVelocity(aid, 0, 11, 0);
+      api.sendMessage(aid, isEn(aid) ? "[Jumping Slash (EX)] Rising Pursuit!!" : "【Jumping Slash (EX)】追従打ち上げ！！", { color: "gold" });
+    } else {
+      api.sendMessage(aid, isEn(aid) ? "[Upper Slash] Launch!" : "【Upper Slash】打ち上げ斬り！", { color: "aqua" });
+    }
+  } else if (air && snk && !isBrk) {
+    finDmg = Math.round(finDmg * 1.5);
+    api.setVelocity(aid, 0, -20, 0);
+    slashArc(aid, b.col, 1.4, 1);
+    playSlashAnim(aid, "helm");
+    snd(aid, "anvil_land", 1.5);
+  } else if (air && !isBrk) {
+    api.setVelocity(aid, 0, isDelayed ? 6 : 3.5, 0);
+    snd(aid, "sword_swing", 1.4 + step * 0.12);
+    slashArc(aid, b.col, isDelayed ? 1.4 : 1.1, isDelayed ? 3 : step);
+    playSlashAnim(aid, isDelayed ? 3 : step);
+    if (isDelayed) finDmg = Math.round(finDmg * 1.35);
+  } else {
+    snd(aid, "sword_swing", 1.2 + step * 0.15);
+    const arcScale = (isEX ? 1.25 : 1.0) * (step === 3 || isDelayed ? 1.3 : 1.0);
+    slashArc(aid, b.col, arcScale, step === 3 || isDelayed ? 3 : (step === 2 ? 2 : 0));
+    playSlashAnim(aid, step === 3 || isDelayed ? 3 : step);
+    if ((step === 3 || isDelayed) && !isBrk) {
+      finDmg = Math.round(finDmg * (isDelayed ? 1.4 : 1.25));
+      const f = api.getPlayerFacingInfo(aid);
+      if (f) {
+        try { api.applyImpulse(tid, f.dir.at(0) * 12, isDelayed ? 8 : 4, f.dir.at(2) * 12); } catch (e) {}
+      }
+    }
+  }
+  if (!isBrk) {
+    const pPos = safePos(aid, null);
+    const f = api.getPlayerFacingInfo(aid);
+    if (pPos && f) {
+      const cx = pPos.at(0) + f.dir.at(0) * 1.8;
+      const cy = pPos.at(1) + 1.0;
+      const cz = pPos.at(2) + f.dir.at(2) * 1.8;
+      const sweepTargets = api.getEntitiesInRect(new Array(cx - 2.6, cy - 1.5, cz - 2.6), new Array(cx + 2.6, cy + 2.0, cz + 2.6));
+      for (const stid of sweepTargets) {
+        if (stid === aid || stid === tid) continue;
+        dealSkillDmg(aid, stid, finDmg, b.item, null);
+        sweepHit++;
+        if (Math.random() < 0.25) applyDebuff(aid, stid, b.debuff);
+      }
+    }
+  }
+  if (!whiff && !isBrk && Math.random() < 0.25) applyDebuff(aid, tid, b.debuff);
+  if (!isBrk && (!whiff || sweepHit > 0)) {
+    dur = Math.max(0, dur - 1);
+    if (dur === 0) {
+      snd(aid, "glass_break", 0.7);
+      if (!b.broken) {
+        splitBlade(aid, slot, true);
+        api.setItemSlot(aid, slot, "Air", 0);
+        const scat = breakDrop(aid, b.item, "Comet Shard", 1, sName("Comet Shard", aid));
+        api.sendMessage(aid, isEn(aid)
+          ? ("[Blade Shattered] " + bName(b, aid) + (scat ? " shattered, dropping a Proud Soul nearby!" : " shattered and yielded a Proud Soul!"))
+          : ("【刀身消滅】" + b.name + (scat ? " は砕け散り、周囲に魂片が落ちた！" : " は砕け散り、魂片を回収した！")), { color: "red" });
+        updUI(aid);
+        return finDmg;
+      }
+      isBrk = true;
+      const scat2 = breakDrop(aid, b.item, "Comet Shard", 1, sName("Comet Shard", aid));
+      api.sendMessage(aid, isEn(aid)
+        ? ("[Blade Broken] " + bName(b, aid) + (scat2 ? " broke and dropped a Proud Soul!" : " broke and yielded a Proud Soul!"))
+        : ("【刀身破損】" + b.name + (scat2 ? " が折れ、魂片が落ちた！" : " が折れ、魂片を回収した！")), { color: "red" });
+    }
+  }
+  const nextItem = isBrk ? BLADES.at(t).broken : BLADES.at(t).item;
+  if (!whiff || sweepHit > 0) putBlade(aid, slot, nextItem, mkAttrs(t, k, s, ref, dur, maxD, aid));
+  updUI(aid);
+  return finDmg;
+}
+function handleKill(aid, vid) {
+  if (aid === vid) return;
+  delete burns[vid];
+  const gear = getSoulGear(aid);
+  const dropMult = gear.rosary ? 1.5 : 1.0;
+  if (Math.random() < 0.14 * dropMult) {
+    const randMat = MAT_KEYS.at(Math.floor(Math.random() * MAT_KEYS.length));
+    dropAtEntity(vid, aid, randMat, 1);
+  }
+  if (Math.random() < 0.05 * dropMult) dropAtEntity(vid, aid, "Comet Shard", 1);
+  const slot = api.getSelectedInventorySlotI(aid);
+  const item = api.getItemSlot(aid, slot);
+  const a = ensureBladeData(aid, slot, item);
+  if (!a) return;
+  const now = api.now();
+  if (!stylish[aid]) stylish[aid] = { pts: 0, last: now };
+  stylish[aid].pts = Math.min(150, stylish[aid].pts + 10);
+  stylish[aid].last = now;
+  const r = getRank(stylish[aid].pts);
+  const oldK = a.k || 0;
+  const oldS = a.s || 0;
+  const k = oldK + 1;
+  const s = oldS + Math.round((2 + r) * dropMult);
+  checkAwakeMsg(aid, a.t, oldS, oldK, s, k);
+  if (k >= 100) unlockAch(aid, "hundred_kills", "百人斬り", "一振りの刀で100体を討伐した", "100-Slayer", "Defeated 100 enemies with a single blade");
+  const nextItem = a.isBrk ? BLADES.at(a.t).broken : BLADES.at(a.t).item;
+  putBlade(aid, slot, nextItem, mkAttrs(a.t, k, s, a.ref, a.dur, a.maxD, aid));
+  updUI(aid);
+}
+function handleParry(aid, vid, dmg) {
+  if (isSkillDmg || aid === vid) return dmg;
+  const h = api.getHeldItem(vid);
+  if (!h || !h.attributes || !h.attributes.customAttributes || !h.attributes.customAttributes.isSB || h.attributes.customAttributes.isBrk) return dmg;
+  const now = api.now();
+  const gear = getSoulGear(vid);
+  const autoGuard = gear.foxMask && Math.random() < 0.35;
+  const manualGuard = isSneak(vid) && !isMoving(vid) && now <= (guardWindowEnd[vid] || 0);
+  if (!manualGuard && !autoGuard) return dmg;
+  if (manualGuard) {
+    guardWindowEnd[vid] = 0;
+    guardCd[vid] = 0;
+  }
+  const vp = safePos(vid, null);
+  const ap = safePos(aid, null);
+  if (vp && ap) {
+    slashArc(vid, new Array(255, 230, 80, 1), 1.3, 3);
+    playSlashAnim(vid, "guard");
+    const dx = ap.at(0) - vp.at(0), dz = ap.at(2) - vp.at(2), dist = Math.hypot(dx, dz) || 1;
+    try { api.applyImpulse(aid, (dx / dist) * 16, 5, (dz / dist) * 16); } catch (e) {}
+  }
+  snd(vid, "anvil_land", 1.8);
+  try {
+    api.applyEffect(vid, "Damage Reduction", 2000, { inbuiltLevel: 2 });
+    api.applyEffect(vid, "Speed", 2000, { inbuiltLevel: 2 });
+  } catch (e) {}
+  if (!stylish[vid]) stylish[vid] = { pts: 0, last: now };
+  stylish[vid].pts = Math.min(150, stylish[vid].pts + 20);
+  stylish[vid].last = now;
+  unlockAch(vid, "just_guard", "ジャストガード", "敵の攻撃を納刀見切りで弾き返した", "Just Guard", "Deflected an enemy attack with a parry");
+  if (isEn(vid)) {
+    api.sendMessage(vid, autoGuard ? "[White Fox Mask: Auto-Parry] Deflected the attack!" : "[Just Guard] Deflected the attack!", { color: "gold" });
+  } else {
+    api.sendMessage(vid, autoGuard ? "【白狐の面・自動見切り】攻撃を弾き返した！" : "【ジャストガード】攻撃を弾き返した！", { color: "gold" });
+  }
+  return "preventDamage";
+}
+onPlayerDamagingOtherPlayer = (a, v, d) => {
+  if (a === v) return d;
+  const res = handleParry(a, v, d);
+  if (res === "preventDamage") return "preventDamage";
+  return calcNormalHit(a, v, d);
+};
+onPlayerDamagingMob = (a, m, d) => calcNormalHit(a, m, d);
+onPlayerClick = (pid, alt) => {
+  if (alt) return;
+  const now = api.now();
+  if (now - (lastHitAt[pid] || 0) < 120) return;
+  if (swingPending[pid] && now - swingPending[pid] < 120) return;
+  swingPending[pid] = now;
+};
+function doWhiffSwing(pid, now) {
+  if (now - (lastWhiffAt[pid] || 0) < 100) return;
+  const slot = api.getSelectedInventorySlotI(pid);
+  const item = api.getItemSlot(pid, slot);
+  if (!item) return;
+  const a = ensureBladeData(pid, slot, item);
+  if (!a || a.isBrk) return;
+  lastWhiffAt[pid] = now;
+  performNormalAction(pid, null, 0);
+}
+onMobDamagingPlayer = (a, v, d) => handleParry(a, v, d);
+onPlayerKilledOtherPlayer = (a, v) => {
+  handleKill(a, v);
+  hunger[v] = 20;
+  hungerTicks[v] = 0;
+  updUI(v);
+};
+onMobKilledPlayer = (a, v) => {
+  hunger[v] = 20;
+  hungerTicks[v] = 0;
+  updUI(v);
+};
+onPlayerKilledMob = (a, m) => { handleKill(a, m); };
+onPlayerCraft = (pid, itemName, amount, craftingRecipe) => {
+  if (ALL_BLADE_ITEMS.indexOf(itemName) >= 0) {
+    sbRestore(pid);
+    for (let s = 0; s <= 51; s++) splitBlade(pid, s, true);
+    sbSave(pid);
+  }
+  if (itemName === "Voltite Dust" && craftingRecipe && craftingRecipe.station === "Workbench") {
+    const qty = amount || 1;
+    giveSoul(pid, "Moonstone Dust", qty);
+    api.sendMessage(pid, isEn(pid)
+      ? ("[Soul Split] Ethereal Soul Crystal yielded Soul Trapezohedron x" + qty + " & Tiny Proud Soul x" + qty + "!")
+      : ("【魂結晶分離】幽玄な刀の魂結晶から「揺蕩う刀の魂結晶 ×" + qty + "」と「刀の薄魂片 ×" + qty + "」を取り出した！"), { color: "aqua" });
+  }
+};
+onPlayerAttemptAltAction = (pid) => {
+  const en = isEn(pid);
+  const slot = api.getSelectedInventorySlotI(pid);
+  const item = api.getItemSlot(pid, slot);
+  if (!item) return;
+  if (item.name === "Reactor Blueprint" && item.attributes && item.attributes.customAttributes && item.attributes.customAttributes.isSBGuide) {
+    readBookPage(pid);
+    return "preventAction";
+  }
+  const foodVal = FOODS[item.name];
+  if (foodVal !== undefined) {
+    const curH = hunger[pid] !== undefined ? hunger[pid] : 20;
+    if (curH < 20) {
+      const gear = getSoulGear(pid);
+      const gain = foodVal + (gear.gluttony ? 2 : 0);
+      hunger[pid] = Math.min(20, curH + gain);
+      if (item.amount > 1) api.setItemSlot(pid, slot, item.name, item.amount - 1, item.attributes);
+      else api.setItemSlot(pid, slot, "Air", 0);
+      snd(pid, "stone1", 1.8);
+      api.sendMessage(pid, en ? ("[Meal] Hunger restored (" + hunger[pid] + "/20)") : ("【食事】満腹度が回復した (" + hunger[pid] + "/20)"), { color: "lime" });
+      updUI(pid);
+      return "preventAction";
+    }
+  }
+  const soulInfo = SOULS[item.name];
+  if (soulInfo) {
+    if (!isSneak(pid)) {
+      api.sendMessage(pid, en
+        ? "[Soul Action] Press Sneak (Shift) + E with a Soul item right next to a blade to refine/repair (or transform Soul Trapezohedron)"
+        : "【魂操作】しゃがみ(Shift)＋Eキーで、すぐ左隣の抜刀剣を魂素材で強化・修繕（または揺蕩う魂結晶を変化）できます", { color: "yellow" });
+      return "preventAction";
+    }
+    if (item.name === "Voltite Dust") {
+      if (item.amount > 1) api.setItemSlot(pid, slot, item.name, item.amount - 1, item.attributes);
+      else api.setItemSlot(pid, slot, "Air", 0);
+      giveSoul(pid, "Dusk Moss", 1);
+      snd(pid, "beacon_activate", 1.4);
+      api.sendMessage(pid, en
+        ? "[Soul Transform] Soul Trapezohedron transformed into 'Starving Soul Crystal'! (Auto-active in hotbar 0-8)"
+        : "【魂結晶変化】揺蕩う刀の魂結晶 が「飢渇く刀の魂結晶」へと変化した！（ホットバー0〜8で自動発動）", { color: "lightpurple" });
+      return "preventAction";
+    }
+    const refineRates = {
+      "Moonstone Dust": 0.25,
+      "Comet Shard": 0.50,
+      "Comet Core": 0.75,
+      "Voltite Cell": 1.00
+    };
+    if (refineRates[item.name] === undefined) {
+      api.sendMessage(pid, en
+        ? "[Refine/Repair Limit] Only Tiny Proud Soul (25%), Proud Soul (50%), Soul Ingot (75%), or Soul Sphere (100%) can refine/repair!"
+        : "【強化・修繕制限】強化・修繕に使えるのは「薄魂片(25%)・魂片(50%)・魂塊(75%)・魂珠(100%)」のみです！", { color: "red" });
+      return "preventAction";
+    }
+    if (slot === 0) {
+      api.sendMessage(pid, en
+        ? "Place the Soul item directly to the RIGHT of the SlashBlade and press Sneak + E"
+        : "強化・修繕したい抜刀剣の【すぐ右隣】に魂素材を置いて、しゃがみ+Eキーを押してください", { color: "red" });
+      return "preventAction";
+    }
+    const leftInv = api.getItemSlot(pid, slot - 1);
+    const a = ensureBladeData(pid, slot - 1, leftInv);
+    if (!a) {
+      api.sendMessage(pid, en
+        ? "No SlashBlade found directly to the left! Place the Soul item to the right of a blade."
+        : "すぐ左隣に抜刀剣がありません！強化・修繕したい刀の右隣に魂素材を置いてください", { color: "red" });
+      return "preventAction";
+    }
+    if (a.isBrk && item.name !== "Comet Shard") {
+      api.sendMessage(pid, en
+        ? "[Repair Limit] Broken blades can ONLY be repaired using 'Proud Soul' (100% success)!"
+        : "【修復制限】折れた刀の修復に使用できるのは「刀の魂片」のみ（成功率100%）です！", { color: "red" });
+      return "preventAction";
+    }
+    const rate = a.isBrk ? 1.0 : refineRates[item.name];
+    if (item.amount > 1) api.setItemSlot(pid, slot, item.name, item.amount - 1, item.attributes);
+    else api.setItemSlot(pid, slot, "Air", 0);
+    const usedSoulName = sName(item.name, pid);
+    if (Math.random() >= rate) {
+      snd(pid, "glass_break", 1.1);
+      api.sendMessage(pid, en
+        ? ("[Refinement Failed] " + usedSoulName + " dissipated without resonating... (" + Math.round(rate * 100) + "% chance)")
+        : ("【魂吸収失敗】" + usedSoulName + " は霧散してしまった……（成功率 " + Math.round(rate * 100) + "%）"), { color: "gray" });
+      return "preventAction";
+    }
+    const brkMult = a.isBrk ? 1.5 : 1.0;
+    const newRef = (a.ref || 0) + 1;
+    const newMax = (a.maxD || 60) + 20;
+    const newDur = a.isBrk ? newMax : Math.min(newMax, (a.dur || 0) + soulInfo.dur);
+    const newS = (a.s || 0) + Math.round(soulInfo.soul * brkMult);
+    checkAwakeMsg(pid, a.t, a.s || 0, a.k || 0, newS, a.k || 0);
+    putBlade(pid, slot - 1, BLADES.at(a.t).item, mkAttrs(a.t, a.k, newS, newRef, newDur, newMax, pid));
+    snd(pid, "anvil_use", 1.2);
+    const targetBName = bName(BLADES.at(a.t), pid);
+    if (en) {
+      api.sendMessage(pid, a.isBrk
+        ? ("[Blade Repaired] Fully restored " + targetBName + " with " + usedSoulName + "! (Durability:" + newDur + "/" + newMax + " / +" + newRef + ")")
+        : ("[Soul Absorbed] Refined " + targetBName + " with " + usedSoulName + "! (Durability:" + newDur + "/" + newMax + " / +" + newRef + ")"), { color: "aqua" });
+    } else {
+      api.sendMessage(pid, a.isBrk
+        ? ("【刀身修復】" + targetBName + " を " + usedSoulName + " で完全修復した！(耐久全回復:" + newDur + "/" + newMax + " / +" + newRef + ")")
+        : ("【魂吸収】" + targetBName + " に " + usedSoulName + " を継承！(耐久:" + newDur + "/" + newMax + " / +" + newRef + ")"), { color: "aqua" });
+    }
+    updUI(pid);
+    return "preventAction";
+  }
+  const a = ensureBladeData(pid, slot, item);
+  if (!a) return;
+  if (a.isBrk) {
+    api.sendMessage(pid, en
+      ? "Cannot use arts while the blade is broken! Repair it with a Proud Soul."
+      : "刀が折れているため技を発動できません！刀の魂片で修復してください", { color: "red" });
+    return "preventAction";
+  }
+  const now = api.now();
+  const b = BLADES.at(a.t);
+  const pPos = safePos(pid, null);
+  const face = api.getPlayerFacingInfo(pid);
+  if (!pPos || !face) return "preventAction";
+  const px = pPos.at(0), py = pPos.at(1), pz = pPos.at(2);
+  const fxDir = face.dir.at(0), fyDir = face.dir.at(1), fzDir = face.dir.at(2);
+  if (isSneak(pid)) {
+    if (sumCd[pid] && now < sumCd[pid]) return "preventAction";
+    if (isMovingBackward(pid)) {
+      sumCd[pid] = now + 1800;
+      const targets = api.getEntitiesInRect(new Array(px - 7, py - 2, pz - 7), new Array(px + 7, py + 4, pz + 7));
+      let count = 0;
+      for (const tid of targets) {
+        if (tid === pid) continue;
+        const tp = safePos(tid, null);
+        if (tp) {
+          for (let k = 0; k < 4; k++) {
+            const ang = (Math.PI / 2) * k;
+            const sx = tp.at(0) + Math.cos(ang) * 2.2;
+            const sz = tp.at(2) + Math.sin(ang) * 2.2;
+            projectiles.push({ owner: pid, pos: new Array(sx, tp.at(1) + 1.2, sz), dir: new Array(-Math.cos(ang), 0, -Math.sin(ang)), dmg: Math.round(b.dmg * 0.4), col: b.col, life: now + 800, mark: false, slow: false, kb: true });
+          }
+          count++;
+        }
+      }
+      snd(pid, "bow_shoot", 1.5);
+      api.sendMessage(pid, en
+        ? (count > 0 ? "[Storm Swords] Surrounded nearby enemies!" : "[Storm Swords] No enemies nearby")
+        : (count > 0 ? "【列風幻影剣】周囲の敵を包囲撃破！" : "【列風幻影剣】周囲に敵がいません"), { color: "aqua" });
+    } else if (isMoving(pid)) {
+      sumCd[pid] = now + 1400;
+      const hLen = Math.hypot(fxDir, fzDir) || 1;
+      const rx = -fzDir / hLen, rz = fxDir / hLen;
+      for (let i = -2; i <= 3; i++) {
+        projectiles.push({ owner: pid, pos: new Array(px + rx * i * 0.45, py + 1.5 + Math.abs(i) * 0.15, pz + rz * i * 0.45), dir: new Array(fxDir, fyDir, fzDir), dmg: Math.round(b.dmg * 0.45), col: b.col, life: now + 1800, mark: i === 0, slow: false, kb: false });
+      }
+      snd(pid, "bow_shoot", 1.9);
+      api.sendMessage(pid, en ? "[Blistering Swords] 6-Shot Volley!" : "【急襲幻影剣】6連射！", { color: "aqua" });
+    } else {
+      sumCd[pid] = now + 1000;
+      projectiles.push({ owner: pid, pos: new Array(px, py + 1.4, pz), dir: new Array(fxDir, fyDir, fzDir), dmg: Math.round(b.dmg * 0.6), col: b.col, life: now + 2000, mark: true, slow: false, kb: false });
+      snd(pid, "bow_shoot", 1.7);
+    }
+    return "preventAction";
+  }
+  if (isAirborne(pid)) {
+    if (sumCd[pid] && now < sumCd[pid]) return "preventAction";
+    sumCd[pid] = now + 1500;
+    const targets = api.getEntitiesInRect(new Array(px - 8, py - 4, pz - 8), new Array(px + 8, py + 6, pz + 8));
+    for (const tid of targets) {
+      if (tid === pid) continue;
+      const tp = safePos(tid, null);
+      if (tp) {
+        projectiles.push({ owner: pid, pos: new Array(tp.at(0), tp.at(1) + 5, tp.at(2)), dir: new Array(0, -1, 0), dmg: Math.round(b.dmg * 0.7), col: b.col, life: now + 1500, mark: false, slow: true, kb: false });
+      }
+    }
+    snd(pid, "bow_shoot", 1.4);
+    api.sendMessage(pid, en ? "[Heavy Rain Swords] Descend!" : "【五月雨幻影剣】降臨！", { color: "aqua" });
+    return "preventAction";
+  }
+  if (isMoving(pid) && !isSneak(pid) && !isAirborne(pid)) {
+    if (sumCd[pid] && now < sumCd[pid]) return "preventAction";
+    sumCd[pid] = now + 1200;
+    const ex = isEXState(pid);
+    const dashPow = ex ? 20 : 14;
+    api.setVelocity(pid, fxDir * dashPow, 2, fzDir * dashPow);
+    slashArc(pid, b.col, 1.4, 3);
+    playSlashAnim(pid, 3);
+    snd(pid, "sword_swing", 1.6);
+    const frontTargets = api.getEntitiesInRect(new Array(px + fxDir * 2 - 2.5, py - 1, pz + fzDir * 2 - 2.5), new Array(px + fxDir * 2 + 2.5, py + 3, pz + fzDir * 2 + 2.5));
+    let hitNear = false;
+    for (const tid of frontTargets) {
+      if (tid === pid) continue;
+      dealSkillDmg(pid, tid, Math.round(b.dmg * 1.1), b.item, null);
+      hitNear = true;
+      try { api.applyImpulse(tid, 0, 12, 0); } catch (e) {}
+    }
+    if (hitNear) {
+      api.setVelocity(pid, 0, 11, 0);
+      api.sendMessage(pid, en ? "[Rising Star] Launch Ascension!!" : "【Rising Star】打ち上げ昇華！！", { color: "gold" });
+    } else {
+      api.sendMessage(pid, en ? (ex ? "[Rapid Slash (EX)] Ultra Dash!" : "[Rapid Slash] Swift Dash!") : (ex ? "【Rapid Slash (EX)】超神速突進！" : "【Rapid Slash】神速突進！"), { color: "aqua" });
+    }
+    return "preventAction";
+  }
+  const gear = getSoulGear(pid);
+  if (saCd[pid] && now < saCd[pid]) return "preventAction";
+  saCd[pid] = now + (gear.shuraHaori ? 1200 : 2500);
+  hunger[pid] = Math.max(0, (hunger[pid] !== undefined ? hunger[pid] : 20) - 1);
+  const ex = isEXState(pid);
+  const st = getBladeStage(a.t, a.k || 0, a.s || 0, a.isBrk, pid);
+  const r = getRank((stylish[pid] || { pts: 0 }).pts);
+  const mult = RANK_MUL.at(r) * st.mult * (ex ? 1.2 : 1.0) * (gear.shuraHaori ? 1.25 : 1.0);
+  const saDmg = Math.round((b.saDmg + a.ref * 3) * mult);
+  const saType = b.saType || "dash";
+  const rng = 5 + Math.floor(a.t / 3);
+  snd(pid, "sword_swing", 0.6);
+  playSlashAnim(pid, "sa");
+  if (saType === "wave") {
+    slashArc(pid, b.col, 1.5, 3);
+    const hLen = Math.hypot(fxDir, fzDir) || 1;
+    const rx = -fzDir / hLen, rz = fxDir / hLen;
+    for (let w = -1; w <= 1; w++) {
+      projectiles.push({ owner: pid, pos: new Array(px, py + 1.3, pz), dir: new Array(fxDir + rx * w * 0.25, fyDir, fzDir + rz * w * 0.25), dmg: Math.round(saDmg * 0.65), col: b.col, life: now + 1800, mark: false, slow: false, kb: false });
+    }
+  } else if (saType === "warp") {
+    slashArc(pid, b.col, 1.6, 3);
+    let tx = px, ty = py, tz = pz;
+    for (let step = 1; step <= 6; step++) {
+      const nx = px + fxDir * step, ny = py + fyDir * step, nz = pz + fzDir * step;
+      if (api.getBlock(Math.floor(nx), Math.floor(ny + 1), Math.floor(nz)) !== "Air") break;
+      tx = nx; ty = ny; tz = nz;
+      fx(new Array(tx, ty + 1, tz), b.col, 1.0, 4, "glint");
+    }
+    api.setPosition(pid, tx, ty, tz);
+    const targets = api.getEntitiesInRect(new Array(Math.min(px, tx) - 3, py - 2, Math.min(pz, tz) - 3), new Array(Math.max(px, tx) + 3, py + 3, Math.max(pz, tz) + 3));
+    for (const tid of targets) {
+      if (tid === pid) continue;
+      dealSkillDmg(pid, tid, saDmg, b.item, null);
+      applyDebuff(pid, tid, "Frozen");
+    }
+  } else if (saType === "crimson") {
+    slashArc(pid, b.col, 1.8, 3);
+    slashArc(pid, b.col, 1.5, 2);
+    const targets = api.getEntitiesInRect(new Array(px - rng, py - 2, pz - rng), new Array(px + rng, py + 3, pz + rng));
+    let hitCnt = 0;
+    for (const tid of targets) {
+      if (tid === pid) continue;
+      dealSkillDmg(pid, tid, saDmg, b.item, null);
+      applyDebuff(pid, tid, "Burn");
+      hitCnt++;
+    }
+    if (hitCnt > 0) {
+      try {
+        const hp = api.getHealth(pid);
+        if (typeof hp === "number") api.setHealth(pid, Math.min(100, hp + hitCnt * 6));
+      } catch (e) {}
+      hunger[pid] = Math.min(20, hunger[pid] + Math.min(4, hitCnt));
+    }
+  } else if (saType === "launch") {
+    slashArc(pid, b.col, 1.8, 2);
+    const targets = api.getEntitiesInRect(new Array(px - rng, py - 2, pz - rng), new Array(px + rng, py + 4, pz + rng));
+    for (const tid of targets) {
+      if (tid === pid) continue;
+      dealSkillDmg(pid, tid, Math.round(saDmg * 1.1), b.item, null);
+      try { api.applyImpulse(tid, 0, 14, 0); } catch (e) {}
+    }
+  } else if (saType === "curse") {
+    slashArc(pid, b.col, 1.7, 3);
+    const targets = api.getEntitiesInRect(new Array(px - rng, py - 2, pz - rng), new Array(px + rng, py + 3, pz + rng));
+    for (const tid of targets) {
+      if (tid === pid) continue;
+      dealSkillDmg(pid, tid, Math.round(saDmg * 0.8), b.item, null);
+      applyDebuff(pid, tid, "Wither");
+      applyDebuff(pid, tid, "Weakness");
+    }
+  } else if (saType === "dimension") {
+    slashArc(pid, b.col, 2.0, 3);
+    slashArc(pid, b.col, 1.8, 1);
+    slashArc(pid, b.col, 1.8, 2);
+    const targets = api.getEntitiesInRect(new Array(px - rng - 1, py - 2, pz - rng - 1), new Array(px + rng + 1, py + 4, pz + rng + 1));
+    const eachDmg = Math.max(5, Math.round(saDmg * 0.42));
+    for (const tid of targets) {
+      if (tid === pid) continue;
+      dealSkillDmg(pid, tid, eachDmg, b.item, null);
+      dealSkillDmg(pid, tid, eachDmg, b.item, null);
+      dealSkillDmg(pid, tid, eachDmg, b.item, null);
+      applyDebuff(pid, tid, b.debuff);
+      try { api.applyImpulse(tid, 0, 8, 0); } catch (e) {}
+    }
+  } else if (saType === "circle") {
+    slashArc(pid, b.col, 1.8, 3);
+    const targets = api.getEntitiesInRect(new Array(px - rng, py - 2, pz - rng), new Array(px + rng, py + 3, pz + rng));
+    for (const tid of targets) {
+      if (tid === pid) continue;
+      dealSkillDmg(pid, tid, saDmg, b.item, null);
+      applyDebuff(pid, tid, b.debuff);
+    }
+  } else {
+    api.setVelocity(pid, fxDir * (12 + a.t), 3, fzDir * (12 + a.t));
+    slashArc(pid, b.col, 1.6, 1);
+    const targets = api.getEntitiesInRect(new Array(px - rng, py - 2, pz - rng), new Array(px + rng, py + 3, pz + rng));
+    for (const tid of targets) {
+      if (tid === pid) continue;
+      dealSkillDmg(pid, tid, saDmg, b.item, null);
+      applyDebuff(pid, tid, b.debuff);
+    }
+  }
+  const nextDur = Math.max(0, a.dur - 5);
+  if (nextDur === 0 && !b.broken) {
+    splitBlade(pid, slot, true);
+    api.setItemSlot(pid, slot, "Air", 0);
+    const scat = breakDrop(pid, b.item, "Comet Shard", 1, sName("Comet Shard", pid));
+    api.sendMessage(pid, en
+      ? ("[Blade Shattered] " + bName(b, pid) + (scat ? " shattered, dropping a Proud Soul nearby!" : " shattered and yielded a Proud Soul!"))
+      : ("【刀身消滅】" + b.name + (scat ? " は砕け散り、周囲に魂片が落ちた！" : " は砕け散り、魂片を回収した！")), { color: "red" });
+    updUI(pid);
+    return "preventAction";
+  }
+  const brk = nextDur === 0;
+  if (brk) breakDrop(pid, b.item, "Comet Shard", 1, sName("Comet Shard", pid));
+  putBlade(pid, slot, brk ? b.broken : b.item, mkAttrs(a.t, a.k, a.s, a.ref, nextDur, a.maxD, pid));
+  api.sendMessage(pid, en
+    ? ("[Special Art] " + bSa(b, pid) + (ex ? " (EX)" : "") + "!!")
+    : ("【抜刀奥義】" + b.sa + (ex ? " (EX)" : "") + "！！"), { color: "gold", fontWeight: "bold" });
+  updUI(pid);
+  return "preventAction";
+};
+tick = () => {
+  const now = api.now();
+  const pids = api.getPlayerIds();
+  const targets = pids.concat(api.getMobIds());
+  const validSet = new Set(targets);
+  const isSec = Math.floor(now / 50) % 20 === 0;
+  for (const wpid of Object.keys(swingPending)) {
+    const t0 = swingPending[wpid];
+    if (now - t0 < 70) continue;
+    delete swingPending[wpid];
+    if (!validSet.has(wpid)) continue;
+    if ((lastHitAt[wpid] || 0) >= t0 - 150) continue;
+    try { doWhiffSwing(wpid, now); } catch (e) {}
+  }
+  for (const [tid, bn] of Object.entries(burns)) {
+    if (!validSet.has(tid)) {
+      delete burns[tid];
+      continue;
+    }
+    bn.ticks--;
+    if (bn.ticks % 20 === 0) {
+      const tp = safePos(tid, validSet);
+      if (tp) fx(new Array(tp.at(0), tp.at(1) + 1, tp.at(2)), new Array(255, 100, 20, 1), 1.0, 6, "bubble");
+      dealSkillDmg(bn.owner, tid, bn.dmg, "Moonstone Blade", validSet);
+    }
+    if (bn.ticks <= 0) delete burns[tid];
+  }
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles.at(i);
+    if (now > p.life) { projectiles.splice(i, 1); continue; }
+    const nx = p.pos.at(0) + p.dir.at(0) * 1.8;
+    const ny = p.pos.at(1) + p.dir.at(1) * 1.8;
+    const nz = p.pos.at(2) + p.dir.at(2) * 1.8;
+    p.pos = new Array(nx, ny, nz);
+    fx(p.pos, p.col, 0.8, 2, "glint");
+    if (api.getBlock(Math.floor(nx), Math.floor(ny), Math.floor(nz)) !== "Air") {
+      projectiles.splice(i, 1);
+      continue;
+    }
+    for (const tid of targets) {
+      if (tid === p.owner) continue;
+      const tp = safePos(tid, validSet);
+      if (tp) {
+        const dx = tp.at(0) - nx, dy = (tp.at(1) + 1) - ny, dz = tp.at(2) - nz;
+        if (dx * dx + dy * dy + dz * dz < 3.2) {
+          dealSkillDmg(p.owner, tid, p.dmg, "Astral Blade", validSet);
+          if (p.slow) applyDebuff(p.owner, tid, "Slowness");
+          if (p.mark) markedTarget[p.owner] = { tid: tid, exp: now + 8000 };
+          if (p.kb) {
+            try { api.applyImpulse(tid, p.dir.at(0) * 10, 4, p.dir.at(2) * 10); } catch (e) {}
+          }
+          projectiles.splice(i, 1);
+          break;
+        }
+      }
+    }
+  }
+  for (const pid of pids) {
+    const en = isEn(pid);
+    if (hunger[pid] === undefined) hunger[pid] = 20;
+    const h = api.getHeldItem(pid);
+    const hasSB = h && h.attributes && h.attributes.customAttributes && h.attributes.customAttributes.isSB && !h.attributes.customAttributes.isBrk;
+    const air = isAirborne(pid);
+    const snk = isSneak(pid);
+    const justSneaked = snk && !prevSneak[pid];
+    prevSneak[pid] = snk;
+    const pp = safePos(pid, validSet);
+    const gear = getSoulGear(pid);
+    if (hasSB && justSneaked && !isMoving(pid) && !air && now >= (guardCd[pid] || 0)) {
+      guardWindowEnd[pid] = now + 400;
+      guardCd[pid] = now + 1200;
+    }
+    if (hasSB && justSneaked && isMoving(pid)) {
+      if (!dodgeState[pid] || now - dodgeState[pid].last > 2500) dodgeState[pid] = { count: 0, last: now };
+      if (dodgeState[pid].count < 3 && now - dodgeState[pid].last >= 250) {
+        dodgeState[pid].count++;
+        dodgeState[pid].last = now;
+        const v = api.getVelocity(pid);
+        const hLen = v ? Math.hypot(v.at(0), v.at(2)) : 0;
+        if (v && hLen > 0.05) {
+          const isBackAir = air && isMovingBackward(pid);
+          const spd = isBackAir ? 15 : 16;
+          api.setVelocity(pid, (v.at(0) / hLen) * spd, isBackAir ? 4 : 1.5, (v.at(2) / hLen) * spd);
+          try { api.applyEffect(pid, "Damage Reduction", 600, { inbuiltLevel: 3 }); } catch (e) {}
+          snd(pid, "sword_swing", 1.9);
+          if (pp) fx(new Array(pp.at(0), pp.at(1) + 0.5, pp.at(2)), new Array(180, 240, 255, 1), 1.0, 6, "glint");
+        }
+      }
+    }
+    if (!air) { wallJumpUsed.delete(pid); wallJumpCount[pid] = 0; }
+    else if (hasSB && pp) {
+      let didStep = false;
+      if (justSneaked) {
+        for (const tid of targets) {
+          if (tid === pid) continue;
+          const tp = safePos(tid, validSet);
+          if (!tp) continue;
+          const dy = pp.at(1) - tp.at(1);
+          if (Math.hypot(tp.at(0) - pp.at(0), tp.at(2) - pp.at(2)) < 1.2 && dy >= 0 && dy <= 1.5) {
+            api.setVelocity(pid, 0, 11, 0);
+            try { api.applyEffect(pid, "Damage Reduction", 800, { inbuiltLevel: 3 }); } catch (e) {}
+            snd(pid, "stone1", 1.9);
+            didStep = true;
+            break;
+          }
+        }
+      }
+      if (!didStep && (!wallJumpUsed.has(pid) || (gear.tenguTabi && (wallJumpCount[pid] || 0) < 3 && now >= (wallJumpCd[pid] || 0)))) {
+        const bx = Math.floor(pp.at(0)), by = Math.floor(pp.at(1)), bz = Math.floor(pp.at(2));
+        if (api.getBlock(bx + 1, by, bz) !== "Air" || api.getBlock(bx - 1, by, bz) !== "Air" || api.getBlock(bx, by, bz + 1) !== "Air" || api.getBlock(bx, by, bz - 1) !== "Air") {
+          if (justSneaked) {
+            wallJumpUsed.add(pid);
+            wallJumpCount[pid] = (wallJumpCount[pid] || 0) + 1;
+            wallJumpCd[pid] = now + 600;
+            api.setVelocity(pid, 0, 11, 0);
+            snd(pid, "stone1", 1.6);
+          }
+        }
+      }
+    }
+    if (markedTarget[pid]) {
+      if (!validSet.has(markedTarget[pid].tid) || now >= markedTarget[pid].exp) {
+        delete markedTarget[pid];
+      } else {
+        const mtp = safePos(markedTarget[pid].tid, validSet);
+        if (mtp && Math.floor(now / 50) % 4 === 0) {
+          const ang = (now / 120) % 6.28;
+          fx(new Array(mtp.at(0), mtp.at(1) + 2.2, mtp.at(2)), new Array(180, 80, 255, 1), 1.3, 3, "glint");
+          fx(new Array(mtp.at(0) + Math.cos(ang) * 0.9, mtp.at(1) + 1.1, mtp.at(2) + Math.sin(ang) * 0.9), new Array(120, 220, 255, 1), 0.9, 2, "glint");
+        }
+      }
+    }
+    if (hasSB && air && justSneaked && markedTarget[pid]) {
+      const tp = safePos(markedTarget[pid].tid, validSet);
+      if (tp) {
+        delete markedTarget[pid];
+        api.setPosition(pid, tp.at(0), tp.at(1) + 0.5, tp.at(2));
+        fx(tp, new Array(180, 80, 255, 1), 2.5, 20, "glint");
+        snd(pid, "beacon_activate", 1.8);
+        api.sendMessage(pid, en ? "[Air Trick] Warped to Summoned Sword!" : "【エアトリック】幻影剣へ瞬間移動！", { color: "lightpurple" });
+      }
+    }
+    const orb = orbitSwords[pid];
+    if (orb) {
+      if (now > orb.end) { delete orbitSwords[pid]; continue; }
+      if (pp) {
+        const px = pp.at(0), py = pp.at(1), pz = pp.at(2);
+        const ang = (now / 150) % 6.28;
+        fx(new Array(px + Math.cos(ang) * 2.2, py + 1, pz + Math.sin(ang) * 2.2), orb.col, 0.9, 2, "glint");
+        if (Math.floor(now / 50) % 10 === 0) {
+          for (const tid of targets) {
+            if (tid === pid) continue;
+            const tp = safePos(tid, validSet);
+            if (tp) {
+              const dx = tp.at(0) - px, dy = tp.at(1) - py, dz = tp.at(2) - pz;
+              if (dx * dx + dy * dy + dz * dz < 9.0) {
+                dealSkillDmg(pid, tid, orb.dmg, "Astral Blade", validSet);
+              }
+            }
+          }
+        }
+      }
+    }
+    if (isSec) {
+      syncSheathAndSE(pid);
+      normalizeAllNames(pid, false);
+      if (stylish[pid] && stylish[pid].pts > 0 && now - stylish[pid].last > 4000) {
+        const curR = getRank(stylish[pid].pts);
+        if (curR >= 4 && !stylish[pid].rewarded) {
+          stylish[pid].rewarded = true;
+          const bonusSoul = (curR - 3) * 5;
+          const bonusDur = (curR - 3) * 5;
+          for (let s = 0; s <= 8; s++) {
+            const it = api.getItemSlot(pid, s);
+            if (it && it.attributes && it.attributes.customAttributes && it.attributes.customAttributes.isSB && !it.attributes.customAttributes.isBrk) {
+              const a = it.attributes.customAttributes;
+              const newS = (a.s || 0) + bonusSoul;
+              checkAwakeMsg(pid, a.t, a.s || 0, a.k || 0, newS, a.k || 0);
+              putBlade(pid, s, it.name, mkAttrs(a.t, a.k, newS, a.ref, Math.min(a.maxD, a.dur + bonusDur), a.maxD, pid));
+              snd(pid, "level_up", 1.4);
+              api.sendMessage(pid, en
+                ? ("[Sheathe Soul Return] Rank " + RANKS.at(curR) + " resonance restored +" + bonusSoul + " Soul & +" + bonusDur + " Durability!")
+                : ("【納刀・魂還元】ランク " + RANKS.at(curR) + " の余韻により、魂+" + bonusSoul + "・耐久+" + bonusDur + " が還元された！"), { color: "aqua" });
+              break;
+            }
+          }
+        }
+        stylish[pid].pts = Math.max(0, stylish[pid].pts - 15);
+        if (stylish[pid].pts === 0) stylish[pid].rewarded = false;
+      } else if (stylish[pid] && now - stylish[pid].last <= 4000) {
+        stylish[pid].rewarded = false;
+      }
+      for (let hs = 0; hs <= 8; hs++) {
+        const hitm = api.getItemSlot(pid, hs);
+        if (hitm && hitm.name === "Dusk Moss") {
+          let targetBladeSlot = -1;
+          for (let bs = 0; bs <= 35; bs++) {
+            const bitm = api.getItemSlot(pid, bs);
+            if (bitm && bitm.attributes && bitm.attributes.customAttributes && bitm.attributes.customAttributes.isSB && !bitm.attributes.customAttributes.isBrk) {
+              const ba = bitm.attributes.customAttributes;
+              if (ba.dur < ba.maxD) { targetBladeSlot = bs; break; }
+            }
+          }
+          if (targetBladeSlot !== -1) {
+            const bitm = api.getItemSlot(pid, targetBladeSlot);
+            const ba = bitm.attributes.customAttributes;
+            api.setItemSlot(pid, targetBladeSlot, bitm.name, 1, mkAttrs(ba.t, ba.k, ba.s, ba.ref, Math.min(ba.maxD, ba.dur + 8), ba.maxD, pid));
+            const curG = (hitm.attributes && hitm.attributes.customAttributes && hitm.attributes.customAttributes.gauge) || 0;
+            const nextG = curG + 10;
+            if (nextG >= 100) {
+              if (hitm.amount > 1) {
+                api.setItemSlot(pid, hs, "Dusk Moss", hitm.amount - 1, {
+                  customDisplayName: sName("Dusk Moss", pid) + " [0/100]",
+                  customDescription: getSoulDesc("Dusk Moss", pid, 0),
+                  customAttributes: { isHungerCrystal: true, gauge: 0 }
+                });
+              } else {
+                api.setItemSlot(pid, hs, "Air", 0);
+              }
+              giveSoul(pid, "Radiant Spark", 1);
+              snd(pid, "level_up", 1.5);
+              api.sendMessage(pid, en
+                ? "[Soul Crystal Ascension] Hungry Soul Crystal reached 100 gauge and ascended into 'Ethereal Soul Crystal'!"
+                : "【魂結晶昇華】飢渇く刀の魂結晶がゲージ最大(100)に達し、「幽玄な刀の魂結晶」へ昇華した！", { color: "aqua", fontWeight: "bold" });
+            } else {
+              api.setItemSlot(pid, hs, "Dusk Moss", hitm.amount, {
+                customDisplayName: sName("Dusk Moss", pid) + " [" + nextG + "/100]",
+                customDescription: getSoulDesc("Dusk Moss", pid, nextG),
+                customAttributes: { isHungerCrystal: true, gauge: nextG }
+              });
+            }
+          }
+          break;
+        }
+      }
+      let curHp = 100;
+      try { curHp = api.getHealth(pid); } catch (e) {}
+      if (typeof curHp === "number" && curHp <= 0) {
+        hunger[pid] = 20;
+        hungerTicks[pid] = 0;
+      } else {
+        let isSprinting = false;
+        try {
+          const v = api.getVelocity(pid);
+          if (v && Math.hypot(v.at(0), v.at(2)) > 0.22) isSprinting = true;
+        } catch (e) {}
+        const tickAdd = isSprinting ? 2 : 1;
+        hungerTicks[pid] = (hungerTicks[pid] || 0) + tickAdd;
+        const hungerLimit = gear.gluttony ? 100 : 50;
+        if (hungerTicks[pid] >= hungerLimit) {
+          hungerTicks[pid] = 0;
+          hunger[pid] = Math.max(0, hunger[pid] - 1);
+        }
+        if (hunger[pid] <= 6) {
+          try { api.applyEffect(pid, "Slowness", 1500, { inbuiltLevel: 1 }); } catch (e) {}
+        }
+        if (hunger[pid] === 0 && typeof curHp === "number" && curHp > 0) {
+          try {
+            const starveDmg = 1 + Math.floor(Math.random() * 3);
+            const nextHp = Math.max(0, curHp - starveDmg);
+            api.setHealth(pid, nextHp);
+            if (nextHp <= 0) {
+              hunger[pid] = 20;
+              hungerTicks[pid] = 0;
+            }
+          } catch (e) {}
+        }
+      }
+      updUI(pid);
+    }
+  }
+};
