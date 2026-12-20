@@ -1778,3 +1778,749 @@ tick = () => {
     }
   }
 };
+const MH = {
+  panel: true,
+  nametag: false,
+  range: 22,
+  targetRange: 7,
+  maxShown: 12,
+  interval: 150,
+  trailMs: 1200,
+  dmgMs: 1300,
+  comboMs: 450,
+  players: false
+};
+const mhHp = {}, mhMax = {}, mhTrail = {}, mhDmg = {}, mhKey = {}, mhShown = {}, mhNext = {};
+const mhAimMem = {}, mhPanelKey = {}, mhPanelLines = {};
+let mhN = 0;
+
+let MH_MODE = "standalone";
+if (typeof updUI === "function") {
+  let hooked = false;
+  try { hooked = String(updUI).indexOf("mhRightLines") >= 0; } catch (e) {}
+  if (hooked) MH_MODE = "hook";
+  else {
+    MH_MODE = "none";
+    try {
+      const orig = api.setClientOption;
+      const wrapped = function (pid, opt, val) {
+        if (opt === "RightInfoText" && Array.isArray(val)) {
+          try { val = val.concat(mhRightLines(pid)); } catch (e) {}
+        }
+        return orig.call(api, pid, opt, val);
+      };
+      api.setClientOption = wrapped;
+      if (api.setClientOption === wrapped) MH_MODE = "patch";
+    } catch (e) {}
+  }
+}
+
+function mhRightLines(pid) {
+  const l = mhPanelLines[pid];
+  if (!l || l.length === 0) return new Array();
+  return new Array({ str: "\n" }).concat(l);
+}
+
+function mhName(id) {
+  try {
+    const n = api.getMobSetting(id, "name", true);
+    if (typeof n === "string" && n) return n;
+  } catch (e) {}
+  try {
+    const n = api.getEntityName(id);
+    if (n) return n;
+  } catch (e) {}
+  try { return api.getEntityType(id) || "?"; } catch (e) { return "?"; }
+}
+
+function mhMaxHp(id, hp) {
+  let sm = 0;
+  try { sm = api.getMobSetting(id, "maxHealth", true); } catch (e) {}
+  if (typeof sm === "number" && sm > 0) return Math.max(sm, hp);
+  return Math.max(mhMax[id] || 0, hp);
+}
+
+function mhTrack(id, hp, now) {
+  const prev = mhHp[id];
+  if (typeof prev === "number" && hp < prev - 0.001) {
+    const o = mhDmg[id];
+    mhDmg[id] = { amt: (o && now - o.t < MH.comboMs ? o.amt : 0) + (prev - hp), t: now };
+    const tr = mhTrail[id];
+    mhTrail[id] = { from: tr && now - tr.t < MH.trailMs ? Math.max(tr.from, prev) : prev, t: now };
+  }
+  mhHp[id] = hp;
+  mhMax[id] = Math.max(mhMax[id] || 0, hp);
+}
+
+function mhAim(pid, list) {
+  const f = api.getPlayerFacingInfo(pid);
+  if (!f) return null;
+  const c = f.camPos, p = c ? null : api.getPosition(pid);
+  if (!c && !p) return null;
+  const ex = c ? c.at(0) : p.at(0), ey = c ? c.at(1) : p.at(1) + 1.6, ez = c ? c.at(2) : p.at(2);
+  let dx = f.dir.at(0), dy = f.dir.at(1), dz = f.dir.at(2);
+  const l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+  dx /= l; dy /= l; dz /= l;
+  let best = null, bt = 1e9;
+  const maxD2 = MH.targetRange * MH.targetRange;
+  for (const e of list) {
+    if (e.d2 > maxD2) continue;
+    const vx = e.x - ex, vy = e.y + 0.9 - ey, vz = e.z - ez;
+    const t = vx * dx + vy * dy + vz * dz;
+    if (t < 0.5 || t >= bt) continue;
+    if (vx * vx + vy * vy + vz * vz - t * t < 1.2) { best = e.id; bt = t; }
+  }
+  return best;
+}
+
+function mhParts(id, N, hp, mx, now) {
+  const f = Math.max(0, Math.min(1, hp / (mx || 1)));
+  const n = Math.max(hp > 0 ? 1 : 0, Math.round(f * N));
+  const tr = mhTrail[id];
+  const trF = tr && now - tr.t < MH.trailMs ? Math.min(1, tr.from / (mx || 1)) : f;
+  const tn = Math.max(0, Math.min(N - n, Math.round(trF * N) - n));
+  const e = N - n - tn;
+  const d = mhDmg[id];
+  const dm = d && now - d.t < MH.dmgMs ? d.amt : 0;
+  return { n: n, tn: tn, e: e, dm: dm, bar: "🟥".repeat(n) + "🟧".repeat(tn) + "⬛".repeat(e) };
+}
+
+function mhBuild(id, aim, hp, mx, now) {
+  const p = mhParts(id, aim ? 20 : 10, hp, mx, now);
+  const content = aim
+    ? new Array(
+        { str: mhName(id) + "  ", style: { color: "#FFFFFF", fontWeight: "bold" } },
+        { str: "♥ " + Math.round(hp) + "/" + Math.round(mx), style: { color: "#FF5555", fontWeight: "bold" } }
+      )
+    : new Array({ str: mhName(id), style: { color: "#FFFFFF" } });
+  const subtitle = new Array({ str: p.bar, style: { color: "#FFFFFF" } });
+  if (p.dm > 0) subtitle.push({ str: "  -" + Math.round(p.dm), style: { color: "#FF5555", fontWeight: "bold" } });
+  return {
+    key: (aim ? "A" : "n") + ":" + p.n + ":" + p.tn + ":" + p.e + ":" + Math.round(hp) + ":" + Math.round(mx) + ":" + Math.round(p.dm),
+    info: {
+      backgroundColor: "rgba(0,0,0,0.6)",
+      content: content,
+      subtitle: subtitle,
+      subtitleBackgroundColor: "rgba(0,0,0,0.6)"
+    }
+  };
+}
+
+function mhClear(pid, id) {
+  try {
+    api.setOtherEntitySetting(pid, id, "nameTagInfo", null);
+    api.setOtherEntitySetting(pid, id, "hasPriorityNametag", false);
+  } catch (e) {}
+  delete mhKey[pid + ":" + id];
+}
+
+function mhPanel(pid, now) {
+  const m = mhAimMem[pid];
+  let lines = new Array(), key = "";
+  if (m) {
+    const hp = mhHp[m.id];
+    if (typeof hp === "number" && hp > 0) {
+      const mx = mhMaxHp(m.id, hp);
+      const p = mhParts(m.id, 20, hp, mx, now);
+      key = m.id + ":" + p.n + ":" + p.tn + ":" + Math.round(hp) + ":" + Math.round(mx) + ":" + Math.round(p.dm);
+      lines.push({ str: "== TARGET ==\n", style: { color: "#FFAA00", fontWeight: "bold" } });
+      lines.push({ str: mhName(m.id) + "  ", style: { color: "#FFFFFF", fontWeight: "bold" } });
+      lines.push({ str: "♥ " + Math.round(hp) + "/" + Math.round(mx) + "\n", style: { color: "#FF5555", fontWeight: "bold" } });
+      lines.push({ str: p.bar, style: { color: "#FFFFFF" } });
+      if (p.dm > 0) lines.push({ str: "  -" + Math.round(p.dm), style: { color: "#FF5555", fontWeight: "bold" } });
+    }
+  }
+  if (mhPanelKey[pid] === key) return;
+  mhPanelKey[pid] = key;
+  mhPanelLines[pid] = lines;
+  try {
+    if (MH_MODE === "standalone") api.setClientOption(pid, "RightInfoText", lines);
+    else if (MH_MODE === "hook" || MH_MODE === "patch") updUI(pid);
+  } catch (e) {}
+}
+
+function mhScan() {
+  const now = api.now();
+  const mobSet = new Set(api.getMobIds());
+  for (const pid of api.getPlayerIds()) {
+    if (now < (mhNext[pid] || 0)) continue;
+    mhNext[pid] = now + MH.interval;
+    const pp = api.getPosition(pid);
+    if (!pp) continue;
+    const R = MH.range;
+    const list = [];
+    for (const id of api.getEntitiesInRect(new Array(pp.at(0) - R, pp.at(1) - R, pp.at(2) - R), new Array(pp.at(0) + R, pp.at(1) + R, pp.at(2) + R))) {
+      if (id === pid) continue;
+      if (!mobSet.has(id) && !MH.players) continue;
+      let hp;
+      try { hp = api.getHealth(id); } catch (e) { continue; }
+      if (typeof hp !== "number" || hp <= 0) continue;
+      const q = api.getPosition(id);
+      if (!q) continue;
+      mhTrack(id, hp, now);
+      const dx = q.at(0) - pp.at(0), dy = q.at(1) - pp.at(1), dz = q.at(2) - pp.at(2);
+      list.push({ id: id, hp: hp, x: q.at(0), y: q.at(1), z: q.at(2), d2: dx * dx + dy * dy + dz * dz });
+    }
+    list.sort((a, b) => a.d2 - b.d2);
+    const aimId = mhAim(pid, list);
+    if (aimId) mhAimMem[pid] = { id: aimId };
+    else delete mhAimMem[pid];
+    if (MH.panel && MH_MODE !== "none") mhPanel(pid, now);
+    if (MH.nametag) {
+      const pick = list.slice(0, MH.maxShown);
+      if (aimId && !pick.some((e) => e.id === aimId)) pick.push(list.find((e) => e.id === aimId));
+      const nowShown = {};
+      for (const e of pick) {
+        nowShown[e.id] = true;
+        const b = mhBuild(e.id, e.id === aimId, e.hp, mhMaxHp(e.id, e.hp), now);
+        const k = pid + ":" + e.id;
+        if (mhKey[k] === b.key) continue;
+        mhKey[k] = b.key;
+        try {
+          api.setOtherEntitySetting(pid, e.id, "nameTagInfo", b.info);
+          api.setOtherEntitySetting(pid, e.id, "hasPriorityNametag", true);
+        } catch (er) {}
+      }
+      const prevShown = mhShown[pid] || {};
+      for (const id of Object.keys(prevShown)) if (!nowShown[id]) mhClear(pid, id);
+      mhShown[pid] = nowShown;
+    }
+  }
+  if (++mhN % 100 === 0) {
+    const live = new Set(api.getPlayerIds().concat(api.getMobIds()));
+    for (const o of new Array(mhHp, mhMax, mhTrail, mhDmg)) {
+      for (const k of Object.keys(o)) if (!live.has(k)) delete o[k];
+    }
+    for (const o of new Array(mhNext, mhShown, mhAimMem, mhPanelKey, mhPanelLines)) {
+      for (const k of Object.keys(o)) if (!live.has(k)) delete o[k];
+    }
+    for (const k of Object.keys(mhKey)) if (!live.has(k.split(":")[1])) delete mhKey[k];
+  }
+}
+
+const towerQueue = [];
+const buildQ = [];
+const chestQ = [];
+const checkedXZ = new Set();
+const activeBossMap = {};
+const bossIdToTower = {};
+const buffedMobs = new Set();
+const towerSnapshots = {};
+let savedTowers = [];
+try {
+  const raw = api.getLobbyDbValue("dungeon_towers_v10");
+  if (raw) savedTowers = JSON.parse(raw);
+} catch (e) {}
+
+const TRASH = [["Rotten Flesh", 2, 8, 5], ["Bone", 2, 6, 5], ["Stick", 4, 12, 4], ["Empty Bottle", 2, 5, 4], ["Cotton", 2, 6, 3], ["Rotten Brain", 1, 4, 3]];
+const FD = [["Bread", 2, 5, 4], ["Apple", 2, 5, 4], ["Pear", 2, 5, 3], ["Carrot", 3, 7, 3], ["Baked Potato", 2, 6, 3], ["Cornbread", 2, 4, 2], ["Cooked Porkchop", 2, 4, 2], ["Steak", 2, 4, 1]];
+const LC = [["Wood Sword", 1, 1, 2], ["Wood Axe", 1, 1, 1], ["Wood Pickaxe", 1, 1, 1], ["Stone Sword", 1, 1, 1], ["Wood Bow", 1, 1, 1], ["Arrow", 10, 25, 3], ["Wood Helmet", 1, 1, 1], ["Wood Chestplate", 1, 1, 1], ["Wood Leggings", 1, 1, 1], ["Wood Boots", 1, 1, 1], ["Wood Gauntlets", 1, 1, 1]];
+const LB = [["Stone Sword", 1, 1, 2], ["Stone Axe", 1, 1, 2], ["Stone Pickaxe", 1, 1, 2], ["Iron Sword", 1, 1, 1], ["Iron Helmet", 1, 1, 1], ["Iron Chestplate", 1, 1, 1], ["Iron Leggings", 1, 1, 1], ["Iron Boots", 1, 1, 1], ["Iron Gauntlets", 1, 1, 1], ["Iron Bow", 1, 1, 1], ["Arrow", 15, 35, 3], ["Arrow of Slowness", 5, 12, 2], ["Iron Bar", 2, 5, 2], ["Iron Fragment", 4, 10, 3], ["Gold Fragment", 2, 5, 2], ["Speed Potion", 1, 2, 1]];
+const LH = [["Instant Healing Potion", 1, 2, 3], ["Regeneration Potion", 1, 2, 3], ["Arrow of Poison", 6, 15, 2], ["Arrow", 20, 40, 3], ["Iron Sword", 1, 1, 2], ["Iron Helmet", 1, 1, 2], ["Iron Chestplate", 1, 1, 2], ["Iron Leggings", 1, 1, 2], ["Iron Boots", 1, 1, 2], ["Iron Bar", 2, 6, 3], ["Gold Bar", 2, 4, 2], ["Defense Potion", 1, 2, 2]];
+const LS = [["Diamond Sword", 1, 1, 1], ["Diamond Helmet", 1, 1, 1], ["Diamond Chestplate", 1, 1, 1], ["Diamond Leggings", 1, 1, 1], ["Diamond Boots", 1, 1, 1], ["Diamond Bow", 1, 1, 1], ["Iron Sword", 1, 1, 3], ["Iron Chestplate", 1, 1, 3], ["Iron Helmet", 1, 1, 3], ["Arrow", 25, 50, 4], ["Arrow of Poison", 8, 16, 3], ["Diamond Fragment", 2, 4, 4], ["Gold Bar", 2, 6, 3], ["Iron Bar", 4, 8, 4], ["Strength Potion", 1, 2, 2], ["Instant Healing Potion II", 1, 2, 2], ["Frag Grenade", 2, 4, 2]];
+
+function ri(a, b) {
+  return a + Math.floor(Math.random() * (b - a + 1));
+}
+
+function isProtectedTowerPos(x, y, z) {
+  if (typeof savedTowers === "undefined") return false;
+  for (const tc of savedTowers) {
+    const cx = tc[0], cz = tc[1], ty = tc[2];
+    if (Math.hypot(cx - x, cz - z) <= 13 && ty > -500 && y >= ty - 2 && y <= ty + 50) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function captureTowerSnapshot(idx, tc) {
+  const cx = tc[0], cz = tc[1], ty = tc[2];
+  if (ty <= -500) return;
+  if (!api.getBlock(cx, ty, cz)) return;
+  const list = [];
+  const map = {};
+  for (let x = cx - 12; x <= cx + 12; x++) {
+    for (let z = cz - 12; z <= cz + 12; z++) {
+      if (Math.hypot(x - cx, z - cz) > 12.2) continue;
+      for (let y = ty - 1; y <= ty + 48; y++) {
+        const b = api.getBlock(x, y, z);
+        if (b && b !== "Air" && b !== "Chest" && !String(b).includes("Spawner")) {
+          list.push([x, y, z, b]);
+          map[x + ":" + y + ":" + z] = b;
+        }
+      }
+    }
+  }
+  towerSnapshots[idx] = { list: list, map: map, cursor: 0 };
+}
+
+function repairTowersTick() {
+  if (buildQ.length > 0 || chestQ.length > 0) return;
+  const pids = api.getPlayerIds();
+  if (!pids.length) return;
+  let ops = 0;
+
+  for (let i = 0; i < savedTowers.length; i++) {
+    const tc = savedTowers[i];
+    if (tc[2] <= -500) continue;
+    let nearPid = null;
+    for (const pid of pids) {
+      const pp = api.getPosition(pid);
+      if (pp && Math.hypot(pp[0] - tc[0], pp[2] - tc[1]) < 45) {
+        nearPid = pid;
+        break;
+      }
+    }
+    if (!nearPid) continue;
+    if (!towerSnapshots[i]) {
+      captureTowerSnapshot(i, tc);
+      return;
+    }
+    const snap = towerSnapshots[i];
+    if (!snap || snap.list.length === 0) continue;
+
+    for (const pid of pids) {
+      const pp = api.getPosition(pid);
+      if (!pp || Math.hypot(pp[0] - tc[0], pp[2] - tc[1]) >= 45) continue;
+      const px = Math.floor(pp[0]), py = Math.floor(pp[1]), pz = Math.floor(pp[2]);
+      for (let dx = -3; dx <= 3; dx++) {
+        for (let dy = -1; dy <= 3; dy++) {
+          for (let dz = -3; dz <= 3; dz++) {
+            if (ops >= 180) break;
+            const rx = px + dx, ry = py + dy, rz = pz + dz;
+            const orig = snap.map[rx + ":" + ry + ":" + rz];
+            if (orig) {
+              ops++;
+              if (api.getBlock(rx, ry, rz) !== orig) {
+                try { api.setBlock(rx, ry, rz, orig); ops++; } catch (e) {}
+              }
+            }
+          }
+        }
+      }
+    }
+
+    while (ops < 320 && snap.list.length > 0) {
+      if (snap.cursor >= snap.list.length) snap.cursor = 0;
+      const item = snap.list[snap.cursor++];
+      ops++;
+      const cur = api.getBlock(item[0], item[1], item[2]);
+      if (cur && cur !== item[3]) {
+        try {
+          api.setBlock(item[0], item[1], item[2], item[3]);
+          ops++;
+        } catch (e) {}
+      }
+    }
+    break;
+  }
+}
+
+function fillTowerChest(x, y, z, tier) {
+  try {
+    if (!api.getBlock(x, y, z)) return false;
+    api.setBlock([x, y, z], "Chest");
+    const base = tier === "S" ? LS : tier === "A" ? LH : tier === "B" ? LB : LC;
+    const tb = base.slice();
+    for (const e of FD) tb.push([e[0], e[1], e[2], e[3]]);
+    for (const e of TRASH) tb.push([e[0], e[1], e[2], e[3]]);
+    const nn = tier === "S" ? ri(12, 16) : tier === "A" ? ri(11, 15) : tier === "B" ? ri(10, 14) : ri(9, 13);
+    const sl = [];
+    for (let i = 0; i < 27; i++) sl.push(i);
+    for (let i = 26; i > 0; i--) {
+      const j = ri(0, i);
+      const t = sl[i];
+      sl[i] = sl[j];
+      sl[j] = t;
+    }
+    let tw = 0;
+    for (const e of tb) tw += e[3];
+    for (let i = 0; i < nn; i++) {
+      let r = Math.random() * tw;
+      let it = tb[0];
+      for (const e of tb) {
+        r -= e[3];
+        if (r < 0) {
+          it = e;
+          break;
+        }
+      }
+      api.setStandardChestItemSlot([x, y, z], sl[i], it[0], ri(it[1], it[2]));
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function saveTowerDb() {
+  try {
+    api.setLobbyDbValue("dungeon_towers_v10", JSON.stringify(savedTowers));
+  } catch (e) {}
+}
+
+function R(x1, y1, z1, x2, y2, z2, b) {
+  if (x1 > x2 || y1 > y2 || z1 > z2) return;
+  let dx = x2 - x1 + 1, dy = y2 - y1 + 1, dz = z2 - z1 + 1;
+  let cz = Math.min(dz, 360);
+  let cy = Math.max(1, Math.min(dy, Math.floor(360 / cz)));
+  let cx = Math.max(1, Math.min(dx, Math.floor(360 / (cz * cy))));
+  for (let x = x1; x <= x2; x += cx) {
+    for (let y = y1; y <= y2; y += cy) {
+      for (let z = z1; z <= z2; z += cz) {
+        buildQ.push([x, y, z, Math.min(x2, x + cx - 1), Math.min(y2, y + cy - 1), Math.min(z2, z + cz - 1), b]);
+      }
+    }
+  }
+}
+
+function P(x, y, z, b) {
+  buildQ.push([x, y, z, b]);
+}
+
+function buildBigTower(cx, y, cz) {
+  const radius = 8;
+  const height = 28;
+
+  for (let dx = -radius; dx <= radius; dx++) {
+    for (let dz = -radius; dz <= radius; dz++) {
+      const dist = Math.sqrt(dx * dx + dz * dz);
+      if (dist <= radius + 0.3) {
+        R(cx + dx, y - 6, cz + dz, cx + dx, y - 1, cz + dz, "Mossy Messy Stone");
+        if (dist >= radius - 1.2) {
+          const r = Math.random();
+          const mat = r < 0.2 ? "Cracked Stone Bricks" : r < 0.35 ? "Mossy Stone Bricks" : "Stone Bricks";
+          R(cx + dx, y, cz + dz, cx + dx, y + height, cz + dz, mat);
+        } else {
+          R(cx + dx, y, cz + dz, cx + dx, y + height - 1, cz + dz, "Air");
+          P(cx + dx, y + height, cz + dz, "Darkstone Bricks");
+        }
+      }
+    }
+  }
+
+  const roofH = 18;
+  for (let ry = 0; ry <= roofH; ry++) {
+    const curR = (radius + 3.2) * (1 - ry / (roofH + 1));
+    const innerR = Math.max(0, curR - 1.6);
+    const maxD = Math.ceil(curR);
+    for (let dx = -maxD; dx <= maxD; dx++) {
+      for (let dz = -maxD; dz <= maxD; dz++) {
+        const dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist <= curR && (ry === 0 || dist >= innerR)) {
+          const rMat = Math.random() < 0.25 ? "Black Concrete" : "Darkstone Bricks";
+          P(cx + dx, y + height + ry, cz + dz, rMat);
+        }
+      }
+    }
+  }
+  R(cx, y + height + roofH, cz, cx, y + height + roofH + 2, cz, "Darkstone Bricks");
+
+  for (const floor of [6, 13, 20]) {
+    for (let dx = -(radius - 1); dx <= radius - 1; dx++) {
+      for (let dz = -(radius - 1); dz <= radius - 1; dz++) {
+        if (Math.sqrt(dx * dx + dz * dz) <= radius - 0.8) {
+          P(cx + dx, y + floor, cz + dz, "Messy Stone");
+          P(cx + dx, y + floor + 1, cz + dz, floor === 20 ? "Stone Bricks" : "Pine Wood Planks");
+        }
+      }
+    }
+  }
+
+  const totalSteps = 22;
+  for (let s = 0; s < totalSteps; s++) {
+    const sy = y + s;
+    const ang = -Math.PI * 0.4 + s * 0.32;
+    const nextAng = ang + 0.32;
+    for (let a = ang; a <= nextAng; a += 0.05) {
+      for (const sr of [5.3, 6.0, 6.6]) {
+        const sx = Math.round(cx + Math.cos(a) * sr);
+        const sz = Math.round(cz + Math.sin(a) * sr);
+        P(sx, sy, sz, "Stone Bricks");
+        R(sx, sy + 1, sz, sx, sy + 4, sz, "Air");
+      }
+    }
+  }
+
+  R(cx - 1, y, cz - radius, cx + 1, y + 3, cz - radius + 2, "Air");
+
+  for (const base of [8, 15, 22]) {
+    R(cx + radius - 1, y + base + 1, cz, cx + radius, y + base + 3, cz, "Glass");
+    R(cx - radius, y + base + 1, cz, cx - radius + 1, y + base + 3, cz, "Glass");
+    R(cx, y + base + 1, cz - radius, cx, y + base + 3, cz - radius + 1, "Glass");
+  }
+
+  for (const base of [0, 8, 15, 22]) {
+    for (const [tx, tz] of [[3, 3], [-3, 3], [3, -3], [-3, -3]]) {
+      R(cx + tx, y + base, cz + tz, cx + tx, y + base + 4, cz + tz, base === 22 ? "Stone Bricks" : "Pine Log");
+      P(cx + tx, y + base + 3, cz + tz + (tz > 0 ? -1 : 1), "Torch");
+    }
+  }
+
+  R(cx - 1, y, cz - radius + 2, cx + 1, y, cz + 2, "Gray Carpet");
+  for (const sx of [-4, 4]) {
+    R(cx + sx, y, cz - 2, cx + sx, y + 1, cz + 1, "Crate");
+    P(cx + sx, y, cz - 3, "Workbench");
+    P(cx + sx, y, cz + 2, "Furnace");
+  }
+  P(cx - 2, y + 5, cz - 2, "Cobweb");
+  P(cx + 2, y + 5, cz + 2, "Cobweb");
+  P(cx - 3, y, cz - 1, "Draugr Zombie Spawner Block");
+  P(cx + 3, y, cz - 1, "Draugr Zombie Spawner Block");
+  chestQ.push([cx, y, cz + 3, "C"]);
+
+  const y2 = y + 8;
+  R(cx - 4, y2, cz - 2, cx - 4, y2 + 1, cz + 1, "Crate");
+  R(cx + 4, y2, cz - 2, cx + 4, y2 + 1, cz + 1, "Bookshelf");
+  R(cx - 1, y2, cz - 1, cx + 1, y2, cz + 1, "Pine Wood Planks");
+  P(cx - 3, y2, cz + 1, "Draugr Skeleton Spawner Block");
+  P(cx + 3, y2, cz + 1, "Draugr Skeleton Spawner Block");
+  chestQ.push([cx, y2, cz + 3, "B"]);
+
+  const y3 = y + 15;
+  for (const sx of [-4, 4]) {
+    R(cx + sx, y3, cz - 2, cx + sx, y3 + 2, cz + 2, "Bookshelf");
+    P(cx + sx, y3 + 1, cz, "Empty Bookshelf");
+  }
+  R(cx - 1, y3, cz - 1, cx + 1, y3, cz + 1, "Maple Wood Planks");
+  P(cx, y3 + 1, cz, "Torch");
+  for (const [wx, wz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) {
+    P(cx + wx, y3 + 4, cz + wz, "Cobweb");
+  }
+  P(cx - 3, y3, cz - 2, "Draugr Zombie Spawner Block");
+  P(cx + 3, y3, cz - 2, "Draugr Skeleton Spawner Block");
+  chestQ.push([cx, y3, cz + 3, "A"]);
+
+  const y4 = y + 22;
+  R(cx - 2, y4, cz - 2, cx + 2, y4, cz + 2, "Mossy Stone Bricks");
+  R(cx - 1, y4 + 1, cz - 1, cx + 1, y4 + 1, cz + 1, "Cracked Stone Bricks");
+  P(cx - 4, y4, cz, "Cave Golem Spawner Block");
+  P(cx + 4, y4, cz, "Cave Golem Spawner Block");
+  chestQ.push([cx, y4, cz + 4, "S"]);
+}
+
+function spawnTowerBoss(idx, tc) {
+  const bx = tc[0], by = tc[2] + 24, bz = tc[1];
+  if (!api.getBlock(bx, by, bz)) return;
+  const bid = api.attemptSpawnMob("Frost Golem", bx, by, bz);
+  if (bid) {
+    activeBossMap[idx] = bid;
+    bossIdToTower[bid] = idx;
+    buffedMobs.add(bid);
+    try {
+      api.setMobSetting(bid, "name", "Tower Guardian");
+      api.setMobSetting(bid, "maxHealth", 900);
+      api.setMobSetting(bid, "initialHealth", 900);
+      api.setHealth(bid, 900);
+      api.setMobSetting(bid, "attackDamage", 16);
+      api.setMobSetting(bid, "attackInterval", 1800);
+      api.setMobSetting(bid, "runningSpeedMultiplier", 0.95);
+    } catch (e) {}
+  }
+}
+
+function buffTowerMinions() {
+  const liveMobs = api.getMobIds();
+  for (const mid of liveMobs) {
+    if (buffedMobs.has(mid)) continue;
+    let mp = null;
+    try { mp = api.getPosition(mid); } catch (e) {}
+    if (!mp) continue;
+    for (const tc of savedTowers) {
+      if (tc[2] <= -500) continue;
+      if (Math.hypot(mp[0] - tc[0], mp[2] - tc[1]) <= 10 && mp[1] >= tc[2] - 1 && mp[1] <= tc[2] + 30) {
+        buffedMobs.add(mid);
+        try {
+          const curHp = api.getHealth(mid) || 60;
+          const newHp = Math.round(curHp * 2.5);
+          const curAtk = api.getMobSetting(mid, "attackDamage", true) || 12;
+          api.setMobSetting(mid, "maxHealth", newHp);
+          api.setMobSetting(mid, "initialHealth", newHp);
+          api.setHealth(mid, newHp);
+          api.setMobSetting(mid, "attackDamage", Math.round(curAtk * 1.8));
+          api.setMobSetting(mid, "runningSpeedMultiplier", 1.25);
+        } catch (e) {}
+        break;
+      }
+    }
+  }
+}
+
+function handleBossDeath(mobId, playerId) {
+  buffedMobs.delete(mobId);
+  const idx = bossIdToTower[mobId];
+  if (idx === undefined) return;
+  delete bossIdToTower[mobId];
+  delete activeBossMap[idx];
+  const tc = savedTowers[idx];
+  if (tc) {
+    tc[3] = 1;
+    saveTowerDb();
+  }
+  let pos = null;
+  try { pos = api.getPosition(mobId); } catch (e) {}
+  if (!pos && playerId) {
+    try { pos = api.getPosition(playerId); } catch (e) {}
+  }
+  if (!pos && tc) {
+    pos = [tc[0], tc[2] + 24, tc[1]];
+  }
+  if (pos) {
+    const px = pos[0], py = pos[1] + 0.5, pz = pos[2];
+    try {
+      api.createItemDrop(px, py, pz, "Diamond", ri(3, 5), true);
+      api.createItemDrop(px, py, pz, "Gold Bar", ri(2, 4), true);
+      api.createItemDrop(px, py, pz, "Instant Healing Potion", ri(1, 2), true);
+    } catch (e) {}
+  }
+  try {
+    api.broadcastMessage("ダンジョンのボス「Tower Guardian」が討伐された！", { color: "#FFAA00" });
+  } catch (e) {}
+}
+
+onChunkLoaded = (chunkId, chunk, wasPersistedChunk) => {
+  if (wasPersistedChunk) return;
+  const pos = api.chunkIdToBotLeftCoord(chunkId);
+  if (!pos) return;
+  const tx = pos[0] + 16;
+  const tz = pos[2] + 16;
+  const key = tx + ":" + tz;
+  if (checkedXZ.has(key)) return;
+  checkedXZ.add(key);
+
+  if (Math.random() > 0.05) return;
+  for (const tc of savedTowers) {
+    if (Math.hypot(tc[0] - tx, tc[1] - tz) < 250) return;
+  }
+  savedTowers.push([tx, tz, -999, 0]);
+  saveTowerDb();
+  towerQueue.push({ x: tx, z: tz, wait: 15 });
+};
+
+const towerPrevChange = typeof onPlayerAttemptChangeBlock === "function" ? onPlayerAttemptChangeBlock : null;
+onPlayerAttemptChangeBlock = (playerId, x, y, z, blockName, oldBlockName) => {
+  if (towerPrevChange) {
+    const res = towerPrevChange(playerId, x, y, z, blockName, oldBlockName);
+    if (res === "preventChange") return "preventChange";
+  }
+  if (isProtectedTowerPos(x, y, z)) {
+    let cur = oldBlockName;
+    if (!cur || cur === "Air") {
+      try { cur = api.getBlock(x, y, z); } catch (e) {}
+    }
+    if (!cur || cur === "Air") return "preventChange";
+    if (String(cur).includes("Spawner")) return;
+    return "preventChange";
+  }
+};
+
+const towerPrevKilledMob = typeof onPlayerKilledMob === "function" ? onPlayerKilledMob : null;
+onPlayerKilledMob = (playerId, mobId) => {
+  if (towerPrevKilledMob) towerPrevKilledMob(playerId, mobId);
+  handleBossDeath(mobId, playerId);
+};
+
+const towerPrevMobKilled = typeof onMobKilled === "function" ? onMobKilled : null;
+onMobKilled = (mobId, killerId) => {
+  if (towerPrevMobKilled) towerPrevMobKilled(mobId, killerId);
+  handleBossDeath(mobId, killerId);
+};
+
+const towerPrevDespawn = typeof onMobDespawned === "function" ? onMobDespawned : null;
+onMobDespawned = (mobId) => {
+  if (towerPrevDespawn) towerPrevDespawn(mobId);
+  buffedMobs.delete(mobId);
+  const idx = bossIdToTower[mobId];
+  if (idx !== undefined) {
+    delete bossIdToTower[mobId];
+    delete activeBossMap[idx];
+  }
+};
+
+let bossCheckTimer = 0;
+const mhPrevTick = typeof tick === "function" ? tick : null;
+tick = () => {
+  try {
+    if (mhPrevTick) mhPrevTick();
+  } finally {
+    try { mhScan(); } catch (e) {}
+
+    if (towerQueue.length > 0) {
+      const t = towerQueue[0];
+      if (t.wait > 0) {
+        t.wait--;
+      } else {
+        towerQueue.shift();
+        for (let y = 90; y > 1; y--) {
+          const b = api.getBlock(t.x, y, t.z);
+          if (!b) break;
+          if (b === "Stone Bricks" || b === "Darkstone Bricks" || b === "Mossy Stone Bricks") break;
+          if (b !== "Air" && b !== "Water" && !b.includes("Leaves") && !b.includes("Log")) {
+            const above = api.getBlock(t.x, y + 1, t.z);
+            if (above === "Air" || (above && above.includes("Grass"))) {
+              for (let i = 0; i < savedTowers.length; i++) {
+                if (savedTowers[i][0] === t.x && savedTowers[i][1] === t.z) {
+                  savedTowers[i][2] = y + 1;
+                  delete towerSnapshots[i];
+                }
+              }
+              saveTowerDb();
+              buildBigTower(t.x, y + 1, t.z);
+              api.log("ダンジョン塔生成: " + t.x + ", " + (y + 1) + ", " + t.z);
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    let ops = 0;
+    while (buildQ.length > 0 && ops < 100) {
+      const cmd = buildQ.shift();
+      try {
+        if (cmd.length === 4) {
+          if (api.getBlock(cmd[0], cmd[1], cmd[2])) {
+            api.setBlock(cmd[0], cmd[1], cmd[2], cmd[3]);
+          }
+        } else {
+          if (api.getBlock(cmd[0], cmd[1], cmd[2])) {
+            api.setBlockRect([cmd[0], cmd[1], cmd[2]], [cmd[3], cmd[4], cmd[5]], cmd[6]);
+          }
+        }
+      } catch (e) {}
+      ops++;
+    }
+
+    if (buildQ.length === 0 && chestQ.length > 0) {
+      const c = chestQ.shift();
+      fillTowerChest(c[0], c[1], c[2], c[3]);
+    }
+
+    if (buildQ.length === 0 && chestQ.length === 0) {
+      repairTowersTick();
+    }
+
+    if (++bossCheckTimer % 20 === 0 && buildQ.length === 0) {
+      buffTowerMinions();
+    }
+
+    if (bossCheckTimer % 40 === 0 && buildQ.length === 0) {
+      const pids = api.getPlayerIds();
+      const liveMobs = new Set(api.getMobIds());
+      for (let i = 0; i < savedTowers.length; i++) {
+        const tc = savedTowers[i];
+        if (tc[2] <= -500 || tc[3] === 1) continue;
+        const curId = activeBossMap[i];
+        if (curId && liveMobs.has(curId)) continue;
+        for (const pid of pids) {
+          const pp = api.getPosition(pid);
+          if (pp && Math.hypot(pp[0] - tc[0], pp[2] - tc[1]) < 28 && pp[1] >= tc[2] + 18) {
+            spawnTowerBoss(i, tc);
+            break;
+          }
+        }
+      }
+    }
+  }
+};
